@@ -10,13 +10,16 @@ class Monk(Class):
     role = 'striker'
     hit_die = 8
     con = 2
-    armor = {1: 15, 4: 16, 8: 17, 12: 18, 20: 20}   # Unarmored Defense: 10 + Dex + Wis (Wisdom 14, 16 at 12th; Body and Mind at 20th)
+    armor = {1: 15, 4: 16, 8: 17, 12: 18, 20: 22}   # Unarmored Defense: 10 + Dex + Wis (Wisdom 14, 16 at 12th; Body and Mind's +4 to each at 20th)
     POLICY = ('Flurry of Blows every turn and Stunning Strike (5th+) on its first hit each turn against a creature not already Stunned, while '
               'its Focus Points last, keeping half its points for the second fight before each Short Rest. Deflect Attacks (3rd) on the first '
               'hit each round; Wholeness of Body (6th) below 40% of its Hit Points; Perfect Focus (15th); Superior Defense in round 1 (18th); '
               'Quivering Palm once a fight (17th).')
 
-    def setup(self, pc): pc.wis = 3 if pc.L >= 12 else 2; pc.kdc = 8 + pc.P + pc.wis
+    def setup(self, pc):
+        pc.wis = 5 if pc.L >= 20 else 3 if pc.L >= 12 else 2
+        if pc.L >= 20: pc.M += 2   # Body and Mind: Dexterity 24
+        pc.kdc = 8 + pc.P + pc.wis
     def long_rest(self, pc): pc.whole = pc.wis
     def short_rest(self, pc): pc.fp = pc.L if pc.L >= 2 else 0
 

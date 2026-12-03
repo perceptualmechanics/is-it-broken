@@ -1,0 +1,152 @@
+"""The rules, one number at a time. The proof (test_proof.py) checks whole outcomes, which are too coarse to see a single rule
+played wrong: an official class that plays under strength lowers the bar every homebrew is judged against. Each test here
+pins one SRD 5.2 rule the engine or an official class plays, and each was seen failing before it was trusted.
+
+    python3 -m unittest
+"""
+import contextlib
+import io
+import unittest
+
+from isitbroken.__main__ import main
+from isitbroken.classes import OFFICIAL
+from isitbroken.engine import Class, Fight, PC, Sim
+from isitbroken.verdict import load_config
+
+CFG = load_config()
+COMPANIONS = [OFFICIAL[c] for c in CFG['party']['companions']]
+
+
+def sim_for(judged, L, seed=1):
+    party = COMPANIONS + [judged]
+    weights = [CFG['roles'][k.role] for k in party]
+    return Sim(party, CFG, seed=seed, weights=weights)
+
+
+def slots_held(pc):
+    return sum(getattr(pc, 'slots', [])) + getattr(pc, 'pact', 0)
+
+
+class Pacing(unittest.TestCase):
+    def test_fights_left_counts_to_the_next_rest(self):
+        """TEMPLATE.md: `f.fights_left` is the fights left before the next rest, this one included."""
+        seen = []
+
+        class Probe(Class):
+            name = 'Probe'
+            POLICY = 'records fights_left'
+            def fight_start(self, pc, f): seen.append(f.fights_left)
+
+        sim_for(Probe(), 5).run_day(5)
+        expected = [n - j for n in CFG['day']['fights'] for j in range(n)]
+        self.assertEqual(seen[:len(expected)], expected)
+
+
+class OneSlotATurn(unittest.TestCase):
+    def test_no_official_class_spends_two_spell_slots_on_one_turn(self):
+        """SRD 5.2: on a turn, a character can expend only one spell slot to cast a spell."""
+        for name, klass in OFFICIAL.items():
+            for L in (1, 3, 5, 9, 11, 14, 17, 20):
+                worst = 0
+                original = type(klass).turn
+                def counted(self, pc, f, original=original):
+                    nonlocal worst
+                    before = slots_held(pc)
+                    original(self, pc, f)
+                    worst = max(worst, before - slots_held(pc))
+                with self.subTest(cls=name, level=L):
+                    type(klass).turn = counted
+                    try:
+                        sim = sim_for(klass, L, seed=L)
+                        for _ in range(15): sim.run_day(L)
+                    finally:
+                        type(klass).turn = original
+                    self.assertLessEqual(worst, 1, f'{name} spent {worst} slots on one turn at level {L}')
+
+
+class Fighter(unittest.TestCase):
+    def crit_range(self, L):
+        seen = set()
+        f = Fight(sim_for(OFFICIAL['Fighter'], L), L, [], [dict(hp=999, hp0=999, ac=99, atk=0, n=1, dmg=0, sv=0)], 1)
+        f.attack = lambda pc, m, bonus, adv=0, crit=20: seen.add(crit) or 0
+        pc = PC(OFFICIAL['Fighter'], L, 0)
+        OFFICIAL['Fighter'].swing(pc, f)
+        return seen
+
+    def test_champion_crit_range(self):
+        """Champion: Improved Critical (19-20) at 3rd, Superior Critical (18-20) at 15th."""
+        self.assertEqual(self.crit_range(2), {20})
+        self.assertEqual(self.crit_range(3), {19})
+        self.assertEqual(self.crit_range(14), {19})
+        self.assertEqual(self.crit_range(15), {18})
+
+
+class DeathSaves(unittest.TestCase):
+    def saves_after(self, roll):
+        f = Fight(sim_for(OFFICIAL['Fighter'], 5), 5, [], [], 1)
+        f.r20 = lambda adv=0: roll
+        pc = PC(OFFICIAL['Fighter'], 5, 0)
+        pc.body.hp = 0
+        f.death_save(pc)
+        return pc.body
+
+    def test_a_natural_1_counts_as_two_failures(self):
+        self.assertEqual(self.saves_after(1).fails, 2)
+        self.assertEqual(self.saves_after(9).fails, 1)
+        self.assertEqual(self.saves_after(10).succ, 1)
+        self.assertEqual(self.saves_after(20).hp, 1)
+
+
+class Warlock(unittest.TestCase):
+    def beams_on_the_hurl_turn(self, L, hits):
+        w = OFFICIAL['Warlock']
+        pc = PC(w, L, 3); pc.reset_long(); pc.conc = 'hex'
+        mons = [dict(hp=10**6, hp0=10**6, ac=10, atk=0, n=1, dmg=0, sv=-99) for _ in range(4)]
+        f = Fight(sim_for(w, L), L, [pc], mons, 1); f.round = 2
+        attacks = []
+        f.attack = lambda src, m, bonus, adv=0, crit=20: attacks.append(m) or (1 if hits else 0)
+        w.turn(pc, f)
+        return len(attacks)
+
+    def test_hurl_through_hell_rides_on_eldritch_blast(self):
+        """Hurl Through Hell triggers on a hit; it adds no beam and takes none away (3 beams at 14th, 4 at 17th)."""
+        for L, beams in ((14, 3), (16, 3), (17, 4)):
+            for hits in (True, False):
+                with self.subTest(level=L, hits=hits):
+                    self.assertEqual(self.beams_on_the_hurl_turn(L, hits), beams)
+
+
+class SubclassAndCapstone(unittest.TestCase):
+    def test_draconic_sorcery_starts_at_3rd(self):
+        """2024 subclasses come at 3rd: before it, no Draconic Resilience (no extra Hit Points, AC 10 + Dex)."""
+        s = OFFICIAL['Sorcerer']
+        base = lambda L: 6 + 2 + (L - 1) * (6 // 2 + 1 + 2)
+        self.assertEqual(PC(s, 2, 0).body.max, base(2))
+        self.assertEqual(PC(s, 2, 0).body.ac, 12)
+        self.assertEqual(PC(s, 3, 0).body.max, base(3) + 3)
+        self.assertEqual(PC(s, 3, 0).body.ac, 15)
+
+    def test_monk_body_and_mind(self):
+        """Body and Mind (20th): Dexterity and Wisdom +4, so the attack modifier +2 and Unarmored Defense +4 over 19th."""
+        m = OFFICIAL['Monk']
+        pc19, pc20 = PC(m, 19, 0), PC(m, 20, 0)
+        self.assertEqual(pc20.M, pc19.M + 2)
+        self.assertEqual(pc20.body.ac, pc19.body.ac + 4)
+        self.assertEqual(pc20.kdc, pc19.kdc + 2)
+
+
+class CommandLine(unittest.TestCase):
+    def refused(self, *args):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+            main(['examples/sample_homebrew.py', *args])
+        return e.exception.code
+
+    def test_out_of_range_options_are_refused_with_a_reason(self):
+        for args in (['--levels', '21'], ['--levels', '0'], ['--days', '0']):
+            with self.subTest(args=args):
+                code = self.refused(*args)
+                self.assertNotIn(code, (0, None))
+
+
+if __name__ == '__main__':
+    unittest.main()

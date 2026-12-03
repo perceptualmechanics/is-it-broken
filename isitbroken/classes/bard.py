@@ -13,7 +13,7 @@ class Bard(Class):
     con = 2
     armor = 14                  # studded leather (12) + Dex 2
     caster = 'full'
-    POLICY = ('Healing Word (Bonus Action) on a fallen ally; otherwise a Bardic Inspiration die to a companion, spent to turn a miss. In rounds 1-3, '
+    POLICY = ('Healing Word (Bonus Action) on a fallen ally, and then no other slot that turn (one spell slot a turn); otherwise a Bardic Inspiration die to a companion, spent to turn a miss. In rounds 1-3, '
               'a control spell if none holds (Faerie Fire below 5th, Hypnotic Pattern from 5th, Hold Monster on one or two creatures from 9th), '
               'else its highest slot on an area spell; otherwise Vicious Mockery. Lore: Cutting Words (3rd) to turn a hit, '
               'Magical Discoveries\' Fireball (6th).')
@@ -31,9 +31,9 @@ class Bard(Class):
             o = next((o for o in f.allies() if o is not pc and id(o) not in pc.given), None)
             if o: pc.bi -= 1; pc.given[id(o)] = True
         ms = f.enemies()
-        if f.round <= 3 and not pc.conc and sum(pc.slots) > 0 and self.control(pc, f, ms): return
+        if not ba and f.round <= 3 and not pc.conc and sum(pc.slots) > 0 and self.control(pc, f, ms): return
         aw = f.awake()
-        if f.round <= 3 and len(aw) >= 2:
+        if not ba and f.round <= 3 and len(aw) >= 2:
             top = max([i + 1 for i in range(1, len(pc.slots)) if pc.slots[i] > 0], default=0)
             if top:
                 pc.slots[top - 1] -= 1

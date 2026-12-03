@@ -10,9 +10,10 @@ class Fighter(Class):
     armor = 18                  # plate and shield
     con_save_proficient = True
     POLICY = ('Action Surge in round 1 of the first fight after each rest; Second Wind when below 40% of its Hit Points. '
-              'Champion: Critical Hits on 19-20 from 3rd, Survivor from 18th.')
+              'Champion: Critical Hits on 19-20 from 3rd and 18-20 from 15th, Survivor from 18th.')
 
     def attacks(self, L): return 4 if L >= 20 else 3 if L >= 11 else 2 if L >= 5 else 1
+    def crit(self, L): return 18 if L >= 15 else 19 if L >= 3 else 20   # Improved, then Superior Critical
 
     def long_rest(self, pc):
         pc.wind = 2 if pc.L < 4 else 3 if pc.L < 10 else 4
@@ -25,7 +26,7 @@ class Fighter(Class):
         for _ in range(self.attacks(f.L)):
             m = f.target()
             if not m: return
-            h = f.attack(pc, m, pc.P + pc.M + pc.I, crit=19 if f.L >= 3 else 20)
+            h = f.attack(pc, m, pc.P + pc.M + pc.I, crit=self.crit(f.L))
             if h: f.hit(pc, m, f.d(h, 8) + pc.M + 2 + pc.I)
 
     def turn(self, pc, f):

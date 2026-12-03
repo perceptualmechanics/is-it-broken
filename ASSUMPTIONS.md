@@ -65,13 +65,13 @@ plan in its own file, and the report quotes that plan.
 | Bard | Lore | support | Healing Word on the fallen; Bardic Inspiration to a companion, spent to turn a miss; a control spell in rounds 1-3 (Faerie Fire, Hypnotic Pattern from 5th, Hold Monster from 9th), else an area spell; Vicious Mockery; Cutting Words. |
 | Cleric | Life | healer | Healing Word on the fallen; Preserve Life; Heal from 11th; Spirit Guardians in rounds 1-2 from 5th; Sacred Flame. |
 | Druid | Land | support | Healing Word on the fallen; Moonbeam, then Conjure Animals from 5th; an area spell in rounds 1-3 from 5th; Land's Aid; Starry Wisp; Natural Recovery; Nature's Sanctuary. |
-| Fighter | Champion | front | Longsword and shield, Dueling. Action Surge in round 1 after each rest; Second Wind below 40%; Critical Hits on 19-20 from 3rd; Survivor from 18th. |
+| Fighter | Champion | front | Longsword and shield, Dueling. Action Surge in round 1 after each rest; Second Wind below 40%; Critical Hits on 19-20 from 3rd and 18-20 from 15th; Survivor from 18th. |
 | Monk | Open Hand | striker | Flurry of Blows every turn and Stunning Strike on its first hit each turn while Focus Points last (keeping half for the second fight before a rest); Deflect Attacks; Wholeness of Body; Perfect Focus; Superior Defense; Quivering Palm. |
 | Paladin | Devotion | front | Longsword and shield, Dueling. Divine Smite with its highest slot on a Critical Hit or in rounds 1-2; Lay on Hands to pick up the fallen; Radiant Strikes from 11th. |
 | Ranger | Hunter | striker | Longbow, Archery. Hunter's Mark in rounds 1-2 every fight (free casts, then slots); Colossus Slayer; Superior Hunter's Prey; Relentless Hunter; Precise Hunter; Foe Slayer. |
 | Rogue | Thief | striker | Rapier. Steady Aim every turn for Advantage and Sneak Attack; Uncanny Dodge on the first hit each round from 5th. |
 | Sorcerer | Draconic | caster | Innate Sorcery in round 1; its highest slot on an area spell in rounds 1-2; Sorcerous Burst; Shield; Font of Magic for a 3rd-level slot when the slots run out; Elemental Affinity. |
-| Warlock | Fiend | support | Fireball with a Pact slot in round 1 (5th+); Hex otherwise, keeping a slot for each later fight before a rest; Eldritch Blast with Agonizing Blast; Mystic Arcanum; Hurl Through Hell; Dark One's Blessing. |
+| Warlock | Fiend | support | Fireball with a Pact slot in round 1 (5th+); Hex otherwise, keeping a slot for each later fight before a rest; Eldritch Blast with Agonizing Blast; Mystic Arcanum; Hurl Through Hell on its first Eldritch Blast hit; Dark One's Blessing. |
 | Wizard | Evoker | caster | Its highest slot on an area spell in rounds 1-2; Fire Bolt; Shield; Arcane Recovery; Potent Cantrip; Empowered Evocation. |
 
 What the official classes leave out: anything a sim without a map or a story can't weigh (utility and exploration spells, social

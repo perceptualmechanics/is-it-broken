@@ -13,7 +13,7 @@ class Druid(Class):
     armor = 15                  # leather (11) + Dex 2 + shield
     caster = 'full'
     revivify = True
-    POLICY = ('Healing Word (Bonus Action) on a fallen ally. In rounds 1-3: a Concentration spell if none holds (Moonbeam at 3rd-4th, '
+    POLICY = ('Healing Word (Bonus Action) on a fallen ally, and then no other slot that turn (one spell slot a turn). In rounds 1-3: a Concentration spell if none holds (Moonbeam at 3rd-4th, '
               'Conjure Animals with its lowest 3rd+ slot from 5th), else its highest 3rd+ slot on an area spell (5th+). Land\'s Aid on an ally '
               'below half (a Wild Shape use); otherwise Starry Wisp. Natural Recovery (6th), Nature\'s Sanctuary (14th; covers each ally 60% of the time).')
 
@@ -41,18 +41,18 @@ class Druid(Class):
         if f.round > 1: self.tick(pc, f)
         if not f.enemies(): return
         if f.L >= 20 and f.round == 1 and pc.ws == 0: pc.ws = 1   # Archdruid
-        down = f.downed()
+        down = f.downed(); slotted = False
         if down and sum(pc.slots[:2]) > 0:
-            lvl = pc.slot(1, 2); f.heal(pc, down[0], f.d(2 * lvl, 4) + pc.M)   # Healing Word
+            lvl = pc.slot(1, 2); f.heal(pc, down[0], f.d(2 * lvl, 4) + pc.M); slotted = True   # Healing Word
         ms = f.enemies()
         if f.L >= 14 and not pc.sanct and f.round == 1 and len(ms) >= 2 and pc.ws > 0: pc.ws -= 1; pc.sanct = True; pc.inside = {o.seat for o in f.party if f.R.random() < 0.6}; return   # Nature's Sanctuary (60% of the party inside its cube)
-        if not pc.conc and f.round <= 3:
+        if not slotted and not pc.conc and f.round <= 3:
             if f.L >= 5:
                 lv = next((lv for lv in range(3, min(5, len(pc.slots)) + 1) if pc.slots[lv - 1] > 0), 0)
                 if lv: pc.slots[lv - 1] -= 1; f.concentrate(pc, 'animals'); pc.clvl = lv; self.tick(pc, f); return
             if pc.has_slot(2): pc.slots[1] -= 1; f.concentrate(pc, 'moonbeam'); pc.clvl = 2; self.tick(pc, f); return
         aw = f.awake()
-        if len(aw) >= 2 and f.round <= 3 and f.L >= 5:
+        if not slotted and len(aw) >= 2 and f.round <= 3 and f.L >= 5:
             lvl = next((i + 1 for i in range(len(pc.slots) - 1, 1, -1) if pc.slots[i] > 0), 0)
             if lvl:
                 pc.slots[lvl - 1] -= 1; x = sum(f.d(n, s) for n, s in BLAST[lvl])

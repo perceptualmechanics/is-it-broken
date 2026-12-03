@@ -25,8 +25,8 @@ downed_pick = 0.15        # on each attack, the chance a character at 0 Hit Poin
 # A multiplier on monster damage, by character level (1st to 20th). Fitted by tools/fit_damage.py so the standard party
 # (Fighter, Cleric, Rogue, Wizard) drops to 0 Hit Points about twice in a Moderate day: dangerous enough to tell sturdy
 # from fragile. This is a homemade calibration; refit it only if the engine or the official classes change.
-damage_scale = [0.728, 0.613, 0.618, 0.695, 0.547, 0.514, 0.487, 0.596, 0.602, 0.613,
-                0.668, 0.547, 0.564, 0.58, 0.646, 0.547, 0.569, 0.569, 0.482, 0.449]
+damage_scale = [0.739, 0.624, 0.618, 0.689, 0.553, 0.52, 0.493, 0.591, 0.596, 0.618,
+                0.668, 0.547, 0.569, 0.58, 0.646, 0.553, 0.569, 0.58, 0.493, 0.454]
 
 [day]
 # Fights between rests. [2, 2, 2] is six fights with a Short Rest after the second and the fourth;

@@ -1,4 +1,4 @@
-"""The proof. One command runs all of it, in about two minutes on a laptop:
+"""The proof. One command runs all of it, in about a minute on a two-core laptop (it uses every core it finds):
 
     python3 -m unittest
 
@@ -6,11 +6,15 @@
 2. Two planted broken classes are flagged at the right levels: one doubles its damage from 5th level, one has a third of the Hit Points.
 3. The sample homebrew class and the template load and run.
 4. Every assumption the engine reads is written down in ASSUMPTIONS.md.
+
+test_rules.py pins the rules one number at a time, which these outcomes are too coarse to see.
 """
 import os
 import re
 import unittest
 
+from isitbroken.classes import OFFICIAL
+from isitbroken.engine import run_level
 from isitbroken.verdict import judge, load_class, load_config, measure, official_specs, report
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -50,9 +54,14 @@ class Proof(unittest.TestCase):
         for needle in ('Ran under these assumptions', 'homemade', 'Playtesting decides the rest', k.POLICY[:40], '| 20 |'):
             self.assertIn(needle, text)
 
-    def test_template_loads(self):
+    def test_template_loads_and_runs(self):
         k = load_class(('file', os.path.join(ROOT, 'examples', 'template.py')))
         self.assertTrue(k.name and k.POLICY)
+        cfg = dict(self.cfg, run=dict(self.cfg['run'], days=3))
+        companions = [OFFICIAL[c] for c in cfg['party']['companions']]
+        for L in (1, 20):
+            r = run_level(k, companions, L, cfg, cfg['roles'])
+            self.assertGreater(r['dpr'] + r['hpr'], 0, f'the template did nothing at level {L}')
 
 
 class Assumptions(unittest.TestCase):

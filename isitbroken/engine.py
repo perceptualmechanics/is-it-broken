@@ -160,7 +160,7 @@ class Sim:
                     while b.hp < b.max * to and p.hd > 0: p.hd -= 1; b.hp = min(b.max, b.hp + s.d(1, p.hd_size) + p.con)
                     if b.hp <= 0: b.hp = 1
             for j in range(nf):
-                f = Fight(s, L, party, s.encounter(L), fights_left=sum(segs[i:]) - j)
+                f = Fight(s, L, party, s.encounter(L), fights_left=nf - j)
                 res = f.run(); fights += 1; rounds += res['rounds']
                 if res['tpk']: tpk = True; break
                 for p in party:
@@ -305,7 +305,7 @@ class Fight:
         if b.dead or b.hp > 0 or b.stable: return
         roll = s.r20()
         if roll == 20: b.hp = 1; b.fails = b.succ = 0; return
-        if roll < 10: b.fails += 1
+        if roll < 10: b.fails += 2 if roll == 1 else 1   # a 1 counts as two failures
         else: b.succ += 1
         if b.fails >= 3: b.dead = True; p.stats['deaths'] += 1
         if b.succ >= 3: b.stable = True

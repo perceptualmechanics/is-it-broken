@@ -18,9 +18,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if not os.path.exists(a.class_file): sys.exit(f'is-it-broken: no file {a.class_file}')
     cfg = load_config(a.config)
-    if a.days: cfg['run']['days'] = a.days
+    if a.days is not None:
+        if a.days < 1: sys.exit(f'is-it-broken: --days {a.days}: at least 1')
+        cfg['run']['days'] = a.days
     if a.role and a.role not in cfg['roles']: sys.exit(f"is-it-broken: --role {a.role}: one of {', '.join(cfg['roles'])}")
     levels = [int(x) for x in a.levels.split(',')] if a.levels else LEVELS
+    if bad := [L for L in levels if L not in LEVELS]: sys.exit(f'is-it-broken: --levels: {bad} outside 1 to 20')
     spec = ('file', os.path.abspath(a.class_file))
     klass = load_class(spec)
     t = time.time()
