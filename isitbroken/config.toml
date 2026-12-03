@@ -1,0 +1,50 @@
+# Is It Broken? -- the assumptions every run makes.
+#
+# ASSUMPTIONS.md explains each one in plain words. Every report quotes the values it ran under.
+# Change a value here and the official reference rebuilds itself on the next run (it is keyed to this file).
+
+[party]
+# The three companions who fight beside the class being judged. The judged class takes the fourth seat.
+# Every official class is measured in that same fourth seat, beside these same three, against the same monsters.
+companions = ["Fighter", "Cleric", "Rogue"]
+
+[roles]
+# How readily monsters pick a character, by the role it plays. A monster picks among the standing characters
+# at random, weighted by these numbers: a front-liner (weight 3) draws three times the attacks of a caster
+# standing back (weight 1). Each class file names its role; `--role` overrides it for a run.
+front = 3.0     # stands in melee and holds the line (Fighter, Barbarian, Paladin)
+healer = 2.0    # in reach of the front line to heal it (Cleric)
+striker = 1.5   # in and out of melee, or a skirmishing archer (Rogue, Ranger, Monk)
+support = 1.25  # a caster a step behind the line (Bard, Druid, Warlock)
+caster = 1.0    # stays back (Wizard, Sorcerer)
+
+[monsters]
+count = 4                 # monsters in every fight, all the same creature
+difficulty = "moderate"   # the 2024 encounter-building budget used: "low", "moderate" or "high"
+downed_pick = 0.15        # on each attack, the chance a character at 0 Hit Points is also a candidate target
+# A multiplier on monster damage, by character level (1st to 20th). Fitted by tools/fit_damage.py so the standard party
+# (Fighter, Cleric, Rogue, Wizard) drops to 0 Hit Points about twice in a Moderate day: dangerous enough to tell sturdy
+# from fragile. This is a homemade calibration; refit it only if the engine or the official classes change.
+damage_scale = [0.728, 0.613, 0.618, 0.695, 0.547, 0.514, 0.487, 0.596, 0.602, 0.613,
+                0.668, 0.547, 0.564, 0.58, 0.646, 0.547, 0.569, 0.569, 0.482, 0.449]
+
+[day]
+# Fights between rests. [2, 2, 2] is six fights with a Short Rest after the second and the fourth;
+# a Long Rest comes before every day.
+fights = [2, 2, 2]
+short_rest_heal_to = 0.8   # on a Short Rest, a character spends Hit Point Dice until it is at this share of its maximum
+
+[run]
+days = 200    # adventuring days simulated per level, for the judged class and for each official class
+seed = 2024   # the dice; the same seed gives the same verdict
+
+[thresholds]
+# HOMEMADE. These numbers are this tool's own, not a published standard. They were set wide enough that each official
+# class, judged against the other eleven, passes at every level (tests/test_proof.py), and tight enough to catch a class
+# that is plainly out of line with all twelve. A level is flagged when any one of these is true:
+damage_high = 1.6     # damage per round above 1.6x the highest official class's at that level
+healing_high = 3.0    # healing per round above 3x the highest official class's...
+healing_floor = 3.0   # ...and above this many Hit Points a round (so tiny numbers don't trip it)
+output_low = 0.4      # damage plus healing per round below 0.4x the lowest official class's
+drops_high = 2.0      # drops to 0 Hit Points per day above twice the most-dropped official class's...
+drops_margin = 0.5    # ...and at least this many more drops a day than it

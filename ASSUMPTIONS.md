@@ -1,0 +1,99 @@
+# Assumptions
+
+Every verdict rests on the choices below. They live here and in `isitbroken/config.toml`, never only in code, and every report
+quotes the ones it ran under. If a verdict surprises you, read this page first: the assumption may be what's wrong, not the class.
+
+## Who fights, and where they stand
+
+- **The party.** Three companions, `companions` (default: Fighter, Cleric, Rogue), and the class being judged in the fourth seat.
+  Each official class is measured in that same fourth seat, beside the same three, against the same monsters, with the same dice.
+- **Roles decide who gets hit.** A monster picks among the standing characters at random, weighted by the role each one plays
+  (`[roles]`): `front` 3 (stands in melee and holds the line), `healer` 2 (in reach of the front line), `striker` 1.5 (in and out of
+  melee, or a skirmishing archer), `support` 1.25 (a caster a step behind the line), `caster` 1 (stays back). There is no map: the
+  weights stand in for positioning. Each class file names its role; `--role` plays it in another. A class played as `front` draws
+  three times the attacks of one played as `caster`, so **its role moves its verdict more than almost anything else**. Check that
+  the role in your file is where the class really stands at the table.
+- **Who heals.** The companion Cleric picks up a fallen character with Healing Word, uses Preserve Life when two allies are below half,
+  and casts Heal on an ally below 30% from 11th. The judged class heals only if its own file says so.
+- **How the party picks a target.** Every character attacks the awake monster with the fewest Hit Points (focus fire), and leaves a
+  monster that an ally put to sleep alone while any other is awake.
+
+## The monsters
+
+- `count` monsters in every fight, all the same creature, built from the 2014 DMG's monster-statistics-by-CR table (Hit Points, AC,
+  attack bonus, damage, one save bonus). The Challenge Rating is the highest whose four creatures fit the 2024 encounter budget at the
+  `difficulty` chosen (Low, Moderate or High); leftover budget raises their Hit Points (up to half again).
+- They attack with weapons: two attacks each (three from CR 8), each for an even share of the CR's damage, varied ±20%. A
+  Critical Hit doubles the damage. They have no spells, no area attacks and no conditions of their own.
+- `downed_pick`: on each attack, a character at 0 Hit Points is also a candidate target this share of the time. A hit on one is a
+  death-save failure (two on a Critical Hit).
+- `damage_scale`: a multiplier on their damage, by level, fitted (`tools/fit_damage.py`) so the standard party (Fighter, Cleric,
+  Rogue, Wizard) drops to 0 Hit Points about twice in a Moderate day. Without it the fights are too gentle to tell sturdy from fragile.
+  **This calibration is homemade.**
+- Every monster's damage counts as Bludgeoning, Piercing or Slashing (so the Barbarian's Rage halves all of it).
+
+## The day
+
+- `fights`: the fights between rests, `[2, 2, 2]` by default (six fights, a Short Rest after the second and fourth). A Long Rest comes
+  before each day.
+- `short_rest_heal_to`: on a Short Rest a character spends Hit Point Dice until it is at this share of its maximum.
+- After each fight, anyone at 0 Hit Points is back on their feet at 1. A dead character is brought back with Revivify between fights by
+  any ally who has it and a 3rd-level slot (5th level and up).
+- Initiative is one coin for the whole fight: the monsters go first in round 1 half the time; otherwise the party goes first.
+- `days` adventuring days a level, `seed` for the dice. The same seed and settings give the same verdict.
+
+## The characters
+
+- Every character has the same ability scores by level: its main ability modifier is +3 at 1st, +4 at 4th, +5 at 8th (two Ability
+  Score Improvements into it, no feats). A magic weapon or spellcasting focus adds +1 at 8th, +2 at 14th, +3 at 18th, to attacks,
+  damage and save DCs alike; magic armor adds +1 AC at 8th and +2 at 14th to classes that wear armor.
+- Hit Points: the Hit Die's maximum at 1st, then its average, plus the Constitution modifier each level.
+- Concentration: a character that takes damage and stays up makes a Constitution save (DC 10 or half the damage) or loses its
+  Concentration spell; dropping to 0 ends it.
+- What a class can't do here: anything about position (movement, cover from terrain, reach), anything outside combat, and any
+  condition the engine doesn't track (it tracks sleeping, paralyzed, stunned, outlined, frightened and the next attack at
+  Disadvantage).
+
+## How each official class plays
+
+Each class spends its resources by a fixed plan, written in its file's `POLICY` and summarized here. A homebrew class plays by the
+plan in its own file, and the report quotes that plan.
+
+| Class | Subclass | Role | How it plays |
+|---|---|---|---|
+| Barbarian | Berserker | front | Greatsword. Rages every fight while uses last; Reckless Attack from 2nd; Brutal Strike on the first attack from 9th; Frenzy, Retaliation, Intimidating Presence once a Long Rest. |
+| Bard | Lore | support | Healing Word on the fallen; Bardic Inspiration to a companion, spent to turn a miss; a control spell in rounds 1-3 (Faerie Fire, Hypnotic Pattern from 5th, Hold Monster from 9th), else an area spell; Vicious Mockery; Cutting Words. |
+| Cleric | Life | healer | Healing Word on the fallen; Preserve Life; Heal from 11th; Spirit Guardians in rounds 1-2 from 5th; Sacred Flame. |
+| Druid | Land | support | Healing Word on the fallen; Moonbeam, then Conjure Animals from 5th; an area spell in rounds 1-3 from 5th; Land's Aid; Starry Wisp; Natural Recovery; Nature's Sanctuary. |
+| Fighter | Champion | front | Longsword and shield, Dueling. Action Surge in round 1 after each rest; Second Wind below 40%; Critical Hits on 19-20 from 3rd; Survivor from 18th. |
+| Monk | Open Hand | striker | Flurry of Blows every turn and Stunning Strike on its first hit each turn while Focus Points last (keeping half for the second fight before a rest); Deflect Attacks; Wholeness of Body; Perfect Focus; Superior Defense; Quivering Palm. |
+| Paladin | Devotion | front | Longsword and shield, Dueling. Divine Smite with its highest slot on a Critical Hit or in rounds 1-2; Lay on Hands to pick up the fallen; Radiant Strikes from 11th. |
+| Ranger | Hunter | striker | Longbow, Archery. Hunter's Mark in rounds 1-2 every fight (free casts, then slots); Colossus Slayer; Superior Hunter's Prey; Relentless Hunter; Precise Hunter; Foe Slayer. |
+| Rogue | Thief | striker | Rapier. Steady Aim every turn for Advantage and Sneak Attack; Uncanny Dodge on the first hit each round from 5th. |
+| Sorcerer | Draconic | caster | Innate Sorcery in round 1; its highest slot on an area spell in rounds 1-2; Sorcerous Burst; Shield; Font of Magic for a 3rd-level slot when the slots run out; Elemental Affinity. |
+| Warlock | Fiend | support | Fireball with a Pact slot in round 1 (5th+); Hex otherwise, keeping a slot for each later fight before a rest; Eldritch Blast with Agonizing Blast; Mystic Arcanum; Hurl Through Hell; Dark One's Blessing. |
+| Wizard | Evoker | caster | Its highest slot on an area spell in rounds 1-2; Fire Bolt; Shield; Arcane Recovery; Potent Cantrip; Empowered Evocation. |
+
+What the official classes leave out: anything a sim without a map or a story can't weigh (utility and exploration spells, social
+features, ribbons), and some combat features too small or too situational to move a coarse check (for example the Fighter's
+Indomitable, Evasion, the Fiend's Resilience). That is why the thresholds are wide.
+
+## What counts as broken (homemade thresholds)
+
+These numbers are this tool's own, not a published standard. They were set wide enough that each official class, judged
+against the other eleven, passes at every level, and tight enough to flag the two planted broken classes in `tests/planted/`.
+A level is flagged when any one of these is true:
+
+- `damage_high`: damage per round above this multiple of the strongest official class's at that level (1.6x). Damage counts
+  every point rolled, overkill included.
+- `healing_high` and `healing_floor`: healing per round above this multiple of the most healing official class's (3x), and above a
+  floor of Hit Points a round, so tiny numbers don't trip it. The line is wide because the Cleric is the only big healer among the
+  twelve: judged against the other eleven, it out-heals the next best by about 2.4x.
+- `output_low`: damage plus healing per round below this multiple of the weakest official class's (0.4x). Control (sleep,
+  paralysis, Disadvantage) isn't counted as output, which is why the line is low: the Bard, which spends much of its magic on
+  control, sits at about half the next weakest class's output at some levels.
+- `drops_high` and `drops_margin`: drops to 0 Hit Points per day above this multiple of the most-dropped official class's (2x),
+  and at least `drops_margin` more drops a day than it.
+
+There is no "too tough" line: some official classes (the Barbarian, the Monk, the Fighter at high levels) almost never drop in
+this engine, so "drops less than any official class" can't be told apart from "plays like a Barbarian".
