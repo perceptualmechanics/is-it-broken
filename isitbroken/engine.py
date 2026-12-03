@@ -69,10 +69,11 @@ class Class:
     def before_monsters(self, pc, f): pass        # just before the monsters act each round (an aura that hurts them)
     def monster_attacking(self, pc, f, a): pass   # a monster attacks this character: change a.adv (Reckless Attack)
     def defend(self, pc, f, a): pass              # the roll is in (a.roll, a.ac, a.hit): a Reaction may set a.hit = False (Shield)
-    def ally_defend(self, pc, f, a): pass         # the same, for an attack on anyone in the party (Cutting Words)
+    def ally_defend(self, pc, f, a): pass         # the same, for an attack on anyone in the party (Cutting Words); check pc.react yourself
     def take_damage(self, pc, f, dmg): return dmg # a blow is about to land: return the damage after Resistance and the like
     def at_zero(self, pc, f): return False        # dropping to 0: True keeps the character up (set its Hit Points yourself)
     def ally_missed(self, pc, f, attacker, total, need): return False   # an ally's attack missed by need - total: True turns it into a hit
+    def any_hit(self, pc, f, attacker, m, h): pass   # anyone in the party (itself included) hit monster m (h: 1 hit, 2 Critical Hit)
     def concentration_ended(self, pc, f): pass    # its Concentration spell ended
     def keeps_concentration(self, pc, f): return False   # True: damage can't break its Concentration now
 
@@ -199,12 +200,17 @@ class Fight:
         if (m.get('hypno') or m.get('para') or m.get('lit') or m.get('stun', -9) >= s.round) and adv == 0: adv = 1
         nat = s.r20(adv)
         if nat == 1: return 0
-        if nat >= crit: return 2
-        if m.get('para') and nat + bonus >= m['ac']: return 2   # a Paralyzed creature: a hit from within 5 feet is a Critical Hit
-        if nat + bonus >= m['ac']: return 1
-        for p in s.party:   # an ally may turn the miss (Bardic Inspiration)
-            if p.body.up() and p.klass.ally_missed(p, s, src, nat + bonus, m['ac']): return 1
-        return 0
+        if nat >= crit: h = 2
+        elif m.get('para') and nat + bonus >= m['ac']: h = 2   # a Paralyzed creature: a hit from within 5 feet is a Critical Hit
+        elif nat + bonus >= m['ac']: h = 1
+        else:
+            h = 0
+            for p in s.party:   # an ally may turn the miss (Bardic Inspiration)
+                if p.body.up() and p.klass.ally_missed(p, s, src, nat + bonus, m['ac']): h = 1; break
+        if h:
+            for p in s.party:
+                if p.body.up(): p.klass.any_hit(p, s, src, m, h)
+        return h
     def hit(s, src, m, amt):
         """Damage to monster m from src (credited to src's damage; a sleeping creature wakes)."""
         if amt <= 0 or m['hp'] <= 0: return
@@ -272,7 +278,7 @@ class Fight:
             a.hit = a.roll == 20 or (a.roll != 1 and a.roll + m['atk'] >= a.ac)
             if a.hit and a.roll != 20 and p.body.up(): p.klass.defend(p, s, a)
             for q in s.party:
-                if a.hit and a.roll != 20 and q.body.up() and not q.react: q.klass.ally_defend(q, s, a)
+                if a.hit and a.roll != 20 and q.body.up(): q.klass.ally_defend(q, s, a)
             if a.hit: s.land(p, m['dmg'] * (s.R.random() * 0.4 + 0.8) * (2 if a.roll == 20 else 1), a.roll == 20)
     def land(s, p, dmg, crit=False):
         """A blow lands on character p."""

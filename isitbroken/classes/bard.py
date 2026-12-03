@@ -63,7 +63,7 @@ class Bard(Class):
         return False
 
     def ally_defend(self, pc, f, a):
-        if pc.L >= 3 and pc.bi > 0 and a.roll + a.m['atk'] - a.ac < bi_die(pc.L):   # Cutting Words (a Reaction)
+        if pc.L >= 3 and not pc.react and pc.bi > 0 and a.roll + a.m['atk'] - a.ac < bi_die(pc.L):   # Cutting Words (a Reaction)
             pc.react = True; pc.bi -= 1
             if a.roll + a.m['atk'] - f.R.randint(1, bi_die(pc.L)) < a.ac: a.hit = False
 

@@ -81,9 +81,10 @@ Override any of these on your class; each gets the character and the fight.
 | `before_monsters(pc, f)` | each round, before the monsters act (an aura) | |
 | `monster_attacking(pc, f, a)` | a monster attacks it: change `a.adv` | |
 | `defend(pc, f, a)` | a hit is rolled against it (`a.roll`, `a.ac`, `a.m`): set `a.hit = False` to turn it | |
-| `ally_defend(pc, f, a)` | the same, for a hit on anyone (`a.p` is the target) | |
+| `ally_defend(pc, f, a)` | the same, for a hit on anyone (`a.p` is the target); a Reaction checks and sets `pc.react` itself | |
 | `take_damage(pc, f, dmg)` | a blow lands on it | the damage after Resistance |
 | `at_zero(pc, f)` | it drops to 0 | True to stay up (set `pc.body.hp`) |
 | `ally_missed(pc, f, attacker, total, need)` | an ally's attack missed | True to turn it into a hit |
+| `any_hit(pc, f, attacker, m, h)` | anyone in the party hit monster `m` with an attack roll (before its damage) | |
 | `keeps_concentration(pc, f)` | it takes damage while concentrating | True: no save needed |
 | `concentration_ended(pc, f)` | its Concentration spell ended | |
