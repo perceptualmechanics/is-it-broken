@@ -25,7 +25,9 @@ HALF = {1: [2], 2: [2], 3: [3], 4: [3], 5: [4, 2], 6: [4, 2], 7: [4, 3], 8: [4, 
 def pact_slots(L): return 1 if L < 2 else 2 if L < 11 else 3 if L < 17 else 4
 def pact_level(L): return min(5, (L + 1) // 2)
 
-# Monsters by Challenge Rating: (XP, Hit Points, AC, attack bonus, damage per round, save bonus), after the 2014 DMG's guidance table.
+# Monsters by Challenge Rating: (XP, Hit Points, AC, attack bonus, damage per round, save bonus). The XP is each CR's; the
+# rest is the homemade table of the engine this was lifted from, never checked against the DMG's monster-statistics table.
+# The damage is scaled by config.toml's fitted multiplier in any case.
 CRT = {0.25: (50, 10, 13, 4, 5, 1), 0.5: (100, 18, 13, 4, 8, 1), 1: (200, 30, 13, 4, 11, 2), 2: (450, 45, 13, 5, 16, 2),
        3: (700, 60, 14, 5, 21, 3), 4: (1100, 75, 14, 6, 26, 3), 5: (1800, 100, 15, 7, 31, 4), 6: (2300, 115, 15, 7, 36, 4),
        7: (2900, 130, 15, 7, 41, 5), 8: (3900, 145, 16, 8, 46, 5), 9: (5000, 160, 16, 8, 51, 5), 10: (5900, 175, 17, 8, 56, 6),

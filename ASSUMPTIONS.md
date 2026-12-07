@@ -20,8 +20,9 @@ quotes the ones it ran under. If a verdict surprises you, read this page first: 
 
 ## The monsters
 
-- `count` monsters in every fight, all the same creature, built from the 2014 DMG's monster-statistics-by-CR table (Hit Points, AC,
-  attack bonus, damage, one save bonus). The Challenge Rating is the highest whose four creatures fit the 2024 encounter budget at the
+- `count` monsters in every fight, all the same creature, built from a homemade table by Challenge Rating (Hit Points, AC,
+  attack bonus, damage, one save bonus): the one in the engine this tool was lifted from, never checked against the DMG's
+  monster-statistics table. Only each CR's XP is official, and the damage is scaled by the fitted multiplier anyway. The Challenge Rating is the highest whose four creatures fit the 2024 encounter budget at the
   `difficulty` chosen (Low, Moderate or High); leftover budget raises their Hit Points (up to half again).
 - They attack with weapons: two attacks each (three from CR 8), each for an even share of the CR's damage, varied ±20%. A
   Critical Hit doubles the damage. They have no spells, no area attacks and no conditions of their own.
