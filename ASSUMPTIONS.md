@@ -43,7 +43,8 @@ quotes the ones it ran under. If a verdict surprises you, read this page first: 
   death-save failure (two on a Critical Hit).
 - `damage_scale`: a multiplier on their damage, by level, fitted (`tools/fit_damage.py`) so the standard party (Fighter, Cleric,
   Rogue, Wizard) drops to 0 Hit Points about twice in a Moderate day. Without it the fights are too gentle to tell sturdy from fragile.
-  **This calibration is homemade.**
+  **This calibration is homemade:** the target, about two drops a day, is this tool's own choice, not a D&D
+  standard.
 - Every monster's damage counts as Bludgeoning, Piercing or Slashing (so the Barbarian's Rage halves all of it).
 
 ## The day
