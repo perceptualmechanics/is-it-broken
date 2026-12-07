@@ -20,10 +20,23 @@ quotes the ones it ran under. If a verdict surprises you, read this page first: 
 
 ## The monsters
 
-- `count` monsters in every fight, all the same creature, built from a homemade table by Challenge Rating (Hit Points, AC,
-  attack bonus, damage, one save bonus): the one in the engine this tool was lifted from, never checked against the DMG's
-  monster-statistics table. Only each CR's XP is official, and the damage is scaled by the fitted multiplier anyway. The Challenge Rating is the highest whose four creatures fit the 2024 encounter budget at the
-  `difficulty` chosen (Low, Moderate or High); leftover budget raises their Hit Points (up to half again).
+- `count` monsters in every fight, all the same creature, from one table by Challenge Rating (`CRT` in `engine.py`). The
+  Challenge Rating is the highest whose four creatures fit the 2024 encounter budget at the `difficulty` chosen (Low,
+  Moderate or High); leftover budget raises their Hit Points (up to half again).
+- **Where the table's numbers come from.** The monsters are meant to be like the ones in the books, so the table follows
+  published monsters where they and the DMG's monster statistics table (2014, p. 274) disagree. That table gives monsters
+  more Hit Points and lower attack bonuses than published monsters have.
+  - **XP and AC** are the DMG table's, checked against the dndR package's transcription of it.
+  - **Hit Points** are below the DMG table's at every CR: about a quarter of it at CR 1/4, 38% at CR 1, 72% at CR 5, 82% at
+    CR 10, 87% at CR 20. Against Tom Edunn's fit to published monsters ("Monster Baseline Stats", in *The Finished Book*),
+    they sit inside his range at CR 1 to 9 and 2-9% under it from CR 10. His fit has no rows below CR 1.
+  - **Attack bonus** is above the DMG table's at every CR (by 1, and by 2 at CR 2, 13 to 15 and 20). Against Edunn's fit it
+    is equal at 9 of CR 1 to 20, 1 over at CR 5, and 1 or 2 under at the rest.
+  - **Save bonus** is the tool's own: the DMG table has no such column. One bonus serves every save. How it was first
+    derived wasn't recorded in the engine this table came from; it equals that engine's Monster Manual average
+    Constitution save at CR 1/4 to 14 and is 1 under it at CR 17 and 20.
+  - **Damage per round** hasn't been checked against the DMG table (the transcription leaves that column out). The fitted
+    `damage_scale` multiplies it in any case, so its shape by CR matters more than its size.
 - They attack with weapons: two attacks each (three from CR 8), each for an even share of the CR's damage, varied ±20%. A
   Critical Hit doubles the damage. They have no spells, no area attacks and no conditions of their own.
 - `downed_pick`: on each attack, a character at 0 Hit Points is also a candidate target this share of the time. A hit on one is a

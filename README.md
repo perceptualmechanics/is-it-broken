@@ -10,7 +10,9 @@ bands. It looks for the obvious.
 Homebrewers check a new class by comparing it with the official classes at the same level (damage per round, Hit Points and
 AC, resources per rest), then playtesting it. This tool automates only that first, coarse comparison. It plays your class
 and each of the 12 SRD 5.2 classes in the same seat of the same party, against the same monsters with the same dice, over a
-few hundred adventuring days at each level. Then it says where your class falls far outside the range of all twelve.
+few hundred adventuring days at each level. Then it says where your class falls far outside the range of all twelve. The
+monsters are built to be like the books' published monsters, not the DMG's monster-building table; ASSUMPTIONS.md says
+where each of their numbers comes from.
 
 **The thresholds it uses are homemade** (they are this tool's own, not a published standard), and every report says so.
 [ASSUMPTIONS.md](ASSUMPTIONS.md) lists them, with every other choice the simulation makes. A "not broken" verdict means

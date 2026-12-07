@@ -25,11 +25,19 @@ HALF = {1: [2], 2: [2], 3: [3], 4: [3], 5: [4, 2], 6: [4, 2], 7: [4, 3], 8: [4, 
 def pact_slots(L): return 1 if L < 2 else 2 if L < 11 else 3 if L < 17 else 4
 def pact_level(L): return min(5, (L + 1) // 2)
 
-# Monsters by Challenge Rating: (XP, Hit Points, AC, attack bonus, damage per round, save bonus). The XP is each CR's; the
-# rest is the homemade table of the engine this was lifted from, never checked against the DMG's monster-statistics table.
-# The damage is scaled by config.toml's fitted multiplier in any case.
+# Monsters by Challenge Rating: (XP, Hit Points, AC, attack bonus, damage per round, save bonus).
+#   XP and AC: the 2014 DMG's monster statistics table (p. 274), checked against the dndR package's transcription of it.
+#   Hit Points and attack bonus: close to the books' published monsters, on purpose, not the DMG table, which gives more Hit
+#     Points and lower attack bonuses than published monsters have. Against Tom Edunn's fit to published monsters ("Monster
+#     Baseline Stats", The Finished Book): Hit Points inside his range at CR 1-9 and 2-9% under it from CR 10; attack bonus
+#     equal at 9 of CR 1-20, 1 over at CR 5 and 1-2 under at the rest. ASSUMPTIONS.md has the comparison.
+#   Save bonus: the tool's own (the DMG table has no such column), one bonus for every save. Its derivation was not recorded
+#     in the engine this table came from; it equals that engine's Monster Manual average Constitution save at CR 1/4-14 and
+#     is 1 under it at CR 17 and 20.
+#   Damage per round: not checked against the DMG table (the transcription leaves that column out); config.toml's fitted
+#     multiplier scales it in any case.
 CRT = {0.25: (50, 10, 13, 4, 5, 1), 0.5: (100, 18, 13, 4, 8, 1), 1: (200, 30, 13, 4, 11, 2), 2: (450, 45, 13, 5, 16, 2),
-       3: (700, 60, 14, 5, 21, 3), 4: (1100, 75, 14, 6, 26, 3), 5: (1800, 100, 15, 7, 31, 4), 6: (2300, 115, 15, 7, 36, 4),
+       3: (700, 60, 13, 5, 21, 3), 4: (1100, 75, 14, 6, 26, 3), 5: (1800, 100, 15, 7, 31, 4), 6: (2300, 115, 15, 7, 36, 4),
        7: (2900, 130, 15, 7, 41, 5), 8: (3900, 145, 16, 8, 46, 5), 9: (5000, 160, 16, 8, 51, 5), 10: (5900, 175, 17, 8, 56, 6),
        11: (7200, 190, 17, 9, 61, 6), 12: (8400, 205, 17, 9, 66, 6), 13: (10000, 220, 18, 10, 71, 7), 14: (11500, 235, 18, 10, 76, 7),
        15: (13000, 250, 18, 10, 81, 7), 16: (15000, 265, 18, 10, 86, 8), 17: (18000, 280, 19, 11, 91, 8), 18: (20000, 295, 19, 11, 96, 8),

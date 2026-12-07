@@ -17,10 +17,10 @@ CFG = load_config()
 COMPANIONS = [OFFICIAL[c] for c in CFG['party']['companions']]
 
 
-def sim_for(judged, L, seed=1):
+def sim_for(judged, L, seed=1, cfg=CFG):
     party = COMPANIONS + [judged]
     weights = [CFG['roles'][k.role] for k in party]
-    return Sim(party, CFG, seed=seed, weights=weights)
+    return Sim(party, cfg, seed=seed, weights=weights)
 
 
 def slots_held(pc):
@@ -37,7 +37,10 @@ class Pacing(unittest.TestCase):
             POLICY = 'records fights_left'
             def fight_start(self, pc, f): seen.append(f.fights_left)
 
-        sim_for(Probe(), 5).run_day(5)
+        # harmless monsters, so the day runs all its fights whatever the dice: a party wiped before the last fight would
+        # end the day early and leave nothing to check there
+        harmless = dict(CFG, monsters=dict(CFG['monsters'], damage_scale=[0] * 20))
+        sim_for(Probe(), 5, cfg=harmless).run_day(5)
         expected = [n - j for n in CFG['day']['fights'] for j in range(n)]
         self.assertEqual(seen[:len(expected)], expected)
 
