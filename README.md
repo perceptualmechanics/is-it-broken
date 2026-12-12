@@ -79,7 +79,8 @@ runs all of it in about four minutes on two cores:
 - ASSUMPTIONS.md states every setting in `config.toml` with its value, and explains every official class.
 
 How coarse is it? A Fighter whose damage doubles from 5th (`tests/planted/double_fighter.py`) is **not** flagged: the
-official Barbarian already deals about that much in this engine. "Obviously broken" means outside everything official.
+official Barbarian already hits so hard in this engine that the doubled Fighter reaches at most about 1.55x the strongest
+official class's damage, at 20th, just under the line. "Obviously broken" means outside everything official.
 
 ## What's here
 

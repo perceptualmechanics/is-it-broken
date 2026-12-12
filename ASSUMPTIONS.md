@@ -105,10 +105,10 @@ A level is flagged at a seed when any one of these is true there:
   every point rolled, overkill included.
 - `healing_high` (3) and `healing_floor` (3): healing per round above this multiple of the most healing official class's,
   and above a floor of Hit Points a round, so tiny numbers don't trip it. The line is wide because the Cleric is the only
-  big healer among the twelve: judged against the other eleven, it out-heals the next best by about 2.4x.
+  big healer among the twelve: judged against the other eleven, it out-heals the next best by up to about 2.6x (at 15th).
 - `output_low` (0.4): damage plus healing per round below this multiple of the weakest official class's. Control (sleep,
   paralysis, Disadvantage) isn't counted as output, which is why the line is low: the Bard, which spends much of its magic on
-  control, sits at about half the next weakest class's output at some levels.
+  control, sits at about half the next weakest class's output at 7th to 9th.
 - `drops_high` (2) and `drops_margin` (0.5): drops to 0 Hit Points per day above this multiple of the most-dropped official class's,
   and at least that margin more a day.
 

@@ -1,7 +1,7 @@
 # Is It Broken? -- the assumptions every run makes.
 #
 # ASSUMPTIONS.md explains each one in plain words. Every report quotes the values it ran under.
-# Change a value here and the official reference rebuilds itself on the next run (it is keyed to this file).
+# Change a value here and the next run uses it: every run measures the official classes again, beside the class it judges.
 
 [party]
 # The three companions who fight beside the class being judged. The judged class takes the fourth seat.
@@ -44,9 +44,9 @@ seeds = [2024, 2025, 2026]
 # HOMEMADE. These numbers are this tool's own, not a published standard. They were set wide enough that each official
 # class, judged against the other eleven, passes at every level (tests/test_proof.py), and tight enough to catch a class
 # that is plainly out of line with all twelve. A level is flagged when any one of these is true:
-damage_high = 1.6     # damage per round above 1.6x the highest official class's at that level
-healing_high = 3.0    # healing per round above 3x the highest official class's...
+damage_high = 1.6     # damage per round above this multiple of the highest official class's at that level
+healing_high = 3.0    # healing per round above this multiple of the highest official class's...
 healing_floor = 3.0   # ...and above this many Hit Points a round (so tiny numbers don't trip it)
-output_low = 0.4      # damage plus healing per round below 0.4x the lowest official class's
-drops_high = 2.0      # drops to 0 Hit Points per day above twice the most-dropped official class's...
+output_low = 0.4      # damage plus healing per round below this multiple of the lowest official class's
+drops_high = 2.0      # drops to 0 Hit Points per day above this multiple of the most-dropped official class's...
 drops_margin = 0.5    # ...and at least this many more drops a day than it
