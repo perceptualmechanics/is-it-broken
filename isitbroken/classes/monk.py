@@ -11,6 +11,7 @@ class Monk(Class):
     hit_die = 8
     con = 2
     armor = {1: 15, 4: 16, 8: 17, 12: 18, 20: 22}   # Unarmored Defense: 10 + Dex + Wis (Wisdom 14, 16 at 12th; Body and Mind's +4 to each at 20th)
+    magic_armor = False
     POLICY = ('Flurry of Blows every turn and Stunning Strike (5th+) on its first hit each turn against a creature not already Stunned, while '
               'its Focus Points last, keeping half its points for the second fight before each Short Rest. Deflect Attacks (3rd) on the first '
               'hit each round; Wholeness of Body (6th) below 40% of its Hit Points; Perfect Focus (15th); Superior Defense in round 1 (18th); '

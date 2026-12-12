@@ -11,6 +11,7 @@ class Barbarian(Class):
     hit_die = 12
     con = 3
     armor = {1: 15, 20: 17}     # Unarmored Defense: 10 + Dex 2 + Con (Primal Champion at 20th)
+    magic_armor = False
     con_save_proficient = True
     POLICY = ('Rages in every fight while uses last (one back on a Short Rest); Reckless Attack every turn from 2nd; Brutal Strike on the first '
               'attack from 9th. Berserker: Frenzy (3rd), Retaliation (10th), Intimidating Presence once a Long Rest (14th). '

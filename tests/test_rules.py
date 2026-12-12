@@ -173,6 +173,11 @@ class SubclassAndCapstone(unittest.TestCase):
         s.turn(pc, f)
         self.assertTrue(pc.inn)
 
+    def test_magic_armor_is_only_for_classes_that_wear_armor(self):
+        """The Barbarian and the Monk fight in Unarmored Defense: 10 + Dex + Con, and 10 + Dex + Wis."""
+        for name, L, ac in (('Barbarian', 14, 15), ('Barbarian', 20, 17), ('Monk', 14, 18), ('Monk', 20, 22), ('Fighter', 14, 20)):
+            self.assertEqual(PC(OFFICIAL[name], L, 0).body.ac, ac, f'{name} {L}')
+
     def test_draconic_sorcery_starts_at_3rd(self):
         """2024 subclasses come at 3rd: before it, no Draconic Resilience (no extra Hit Points, AC 10 + Dex)."""
         s = OFFICIAL['Sorcerer']
