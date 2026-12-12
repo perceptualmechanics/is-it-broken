@@ -7,6 +7,7 @@ pins one SRD 5.2 rule the engine or an official class plays, and each was seen f
 import contextlib
 import io
 import os
+import tempfile
 import unittest
 
 from isitbroken.__main__ import main
@@ -293,6 +294,12 @@ class CommandLine(unittest.TestCase):
         for args in (['--levels', '21'], ['--levels', '0'], ['--days', '0']):
             with self.subTest(args=args):
                 self.assertIn(args[0], str(self.refused(*args)))
+
+    def test_a_config_from_before_the_seeds_is_refused_with_a_reason(self):
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'isitbroken', 'config.toml'), encoding='utf-8') as fh: text = fh.read()
+        with tempfile.NamedTemporaryFile('w', suffix='.toml', encoding='utf-8') as old:
+            old.write(text.replace('seeds = [2024, 2025, 2026]', 'seed = 2024')); old.flush()
+            self.assertIn('needs seeds', str(self.refused('--config', old.name)))
 
 
 if __name__ == '__main__':

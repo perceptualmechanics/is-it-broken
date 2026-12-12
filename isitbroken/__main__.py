@@ -18,6 +18,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if not os.path.exists(a.class_file): sys.exit(f'is-it-broken: no file {a.class_file}')
     cfg = load_config(a.config)
+    if not cfg['run'].get('seeds'): sys.exit(f'is-it-broken: --config {a.config}: [run] needs seeds, a list such as [2024, 2025, 2026], in place of seed')
     if a.days is not None:
         if a.days < 1: sys.exit(f'is-it-broken: --days {a.days}: at least 1')
         cfg['run']['days'] = a.days
