@@ -6,6 +6,7 @@ pins one SRD 5.2 rule the engine or an official class plays, and each was seen f
 """
 import contextlib
 import io
+import os
 import unittest
 
 from isitbroken.__main__ import main
@@ -14,6 +15,7 @@ from isitbroken.engine import Class, Fight, PC, Sim
 from isitbroken.verdict import load_config
 
 CFG = load_config()
+SAMPLE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'examples', 'sample_homebrew.py')
 COMPANIONS = [OFFICIAL[c] for c in CFG['party']['companions']]
 
 
@@ -284,14 +286,13 @@ class SubclassAndCapstone(unittest.TestCase):
 class CommandLine(unittest.TestCase):
     def refused(self, *args):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
-            main(['examples/sample_homebrew.py', *args])
+            main([SAMPLE, *args])
         return e.exception.code
 
     def test_out_of_range_options_are_refused_with_a_reason(self):
         for args in (['--levels', '21'], ['--levels', '0'], ['--days', '0']):
             with self.subTest(args=args):
-                code = self.refused(*args)
-                self.assertNotIn(code, (0, None))
+                self.assertIn(args[0], str(self.refused(*args)))
 
 
 if __name__ == '__main__':
