@@ -6,7 +6,7 @@
 2. Two planted broken classes are flagged at the right levels, at every seed: one doubles its damage from 5th level, one has a third of the Hit Points.
 3. The sample homebrew class and the template load and run.
 4. A level that only some seeds flag is borderline, not broken.
-5. Every assumption the engine reads is written down in ASSUMPTIONS.md.
+5. Every setting the engine reads is written down in ASSUMPTIONS.md with its value, and the README's thresholds match.
 
 test_rules.py pins the rules one number at a time, which these outcomes are too coarse to see.
 """
@@ -83,14 +83,25 @@ class Seeds(unittest.TestCase):
 
 class Assumptions(unittest.TestCase):
     """The assumptions live in ASSUMPTIONS.md, never only in code: each config key and each official class's play is written there."""
-    def test_every_config_key_and_class_is_documented(self):
+    def test_every_setting_and_class_is_documented(self):
+        """Each setting stands in ASSUMPTIONS.md with its value, as `key` (value); damage_scale's twenty are config.toml's alone."""
         with open(os.path.join(ROOT, 'ASSUMPTIONS.md'), encoding='utf-8') as fh: doc = fh.read()
-        cfg = load_config()
-        for section, vals in cfg.items():
-            for key in vals:
-                self.assertIn(f'`{key}`', doc, f'config.toml [{section}] {key} is not explained in ASSUMPTIONS.md')
+        words = lambda v: ', '.join(map(str, v)) if isinstance(v, list) else v if isinstance(v, str) else f'{v:g}'
+        for section, vals in load_config().items():
+            for key, v in vals.items():
+                stated = f'`{key}`' if key == 'damage_scale' else f'`{key}` ({words(v)})'
+                self.assertTrue(stated in ' '.join(doc.split()), f'config.toml [{section}]: ASSUMPTIONS.md does not say {stated}')
         for _, name in official_specs():
             self.assertTrue(re.search(rf'^\| {name} \|', doc, re.M), f'{name} has no row in ASSUMPTIONS.md')
+
+    def test_the_readme_states_the_thresholds(self):
+        with open(os.path.join(ROOT, 'README.md'), encoding='utf-8') as fh: doc = ' '.join(fh.read().split())
+        th = load_config()['thresholds']
+        for line in (f"damage per round above {th['damage_high']:g}x the strongest",
+                     f"healing per round above {th['healing_high']:g}x the most healing official class's, and above {th['healing_floor']:g} Hit Points",
+                     f"damage plus healing per round below {th['output_low']:g}x the weakest",
+                     f"drops to 0 Hit Points above {th['drops_high']:g}x the most-dropped official class's, and at least {th['drops_margin']:g} more a day"):
+            self.assertTrue(line in doc, f'README.md does not say "{line}"')
 
 
 if __name__ == '__main__':
