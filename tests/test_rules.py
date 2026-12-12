@@ -204,6 +204,51 @@ class AttackRolls(unittest.TestCase):
         self.assertEqual(self.roll('Fighter', 10, inspired=True)[1], 1)
 
 
+class MonsterTurns(unittest.TestCase):
+    def turns(self, coin, rounds=3):
+        """Who acts, in order, over a fight's first rounds: P the character, m the monster. coin: under 0.5, the monsters win initiative."""
+        order = []
+
+        class Probe(Class):
+            name = 'Probe'
+            POLICY = 'records its turns, spends its Reaction on every monster turn, and stuns the monster in round 2'
+            def turn(self, pc, f):
+                order.append('P')
+                if f.round == 2: f.mons[0]['stun'] = f.round
+                if f.round == rounds: f.mons[0]['hp'] = 0
+
+        klass = Probe(); pc = PC(klass, 5, 3); pc.reset_long()
+        f = Fight(sim_for(klass, 5), 5, [pc], [dict(hp=1, hp0=1, ac=10, atk=0, n=1, dmg=0, sv=0)], 1)
+        f.R = type('Coin', (), dict(random=lambda s: coin))()
+        def pick(m): order.append('m' if not pc.react else 'm, no Reaction'); pc.react = True
+        f.pick_target = pick
+        f.run()
+        return order
+
+    def test_initiative_holds_for_the_whole_fight(self):
+        """Nobody acts twice running, a stun costs the monster its next turn, and a Reaction is back on its owner's turn."""
+        self.assertEqual(self.turns(0.9), ['P', 'm', 'P', 'P'])
+        self.assertEqual(self.turns(0.1), ['m', 'P', 'm', 'P', 'P'])
+
+    def test_a_hit_on_an_unconscious_character_is_a_critical_hit(self):
+        """SRD 5.2, Unconscious: a hit from within 5 feet is a Critical Hit, so two failed death saves."""
+        c, pc, f = alone('Fighter', 5, atk=20)
+        for hp, fails in ((0, 2), (pc.body.max, 0)):
+            pc.body.hp = hp; pc.body.fails = 0
+            f.r20 = lambda adv=0: 15
+            f.mon_turn(f.mons[0])
+            self.assertEqual(pc.body.fails, fails)
+
+    def test_retaliation_asks_whether_the_halved_blow_leaves_it_standing(self):
+        for raging, dmg, back in ((True, 15, 1), (True, 25, 0), (False, 15, 0), (False, 5, 1)):
+            b, pc, f = alone('Barbarian', 10)
+            pc.raging = raging; pc.body.hp = 10
+            attacks = []
+            f.attack = lambda *a, **k: attacks.append(a) or 0
+            f.land(pc, dmg)
+            with self.subTest(raging=raging, damage=dmg): self.assertEqual(len(attacks), back)
+
+
 class Concentration(unittest.TestCase):
     def holds(self, dmg, total, temp=0):
         """Whether a Cleric keeps Concentration through dmg with a save that comes to total."""

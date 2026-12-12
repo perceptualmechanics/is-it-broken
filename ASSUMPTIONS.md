@@ -40,8 +40,8 @@ the two together. If a verdict surprises you, read this page first: the assumpti
     `damage_scale` multiplies it in any case, so its shape by CR matters more than its size.
 - They attack with weapons: two attacks each (three from CR 8), each for an even share of the CR's damage, varied ±20%. A
   Critical Hit doubles the damage. They have no spells, no area attacks and no conditions of their own.
-- `downed_pick` (0.15): on each attack, a character at 0 Hit Points is also a candidate target this share of the time. A hit on one is a
-  death-save failure (two on a Critical Hit).
+- `downed_pick` (0.15): on each attack, a character at 0 Hit Points is also a candidate target this share of the time. The
+  monsters fight from within 5 feet, so a hit on one is a Critical Hit: two death-save failures.
 - `damage_scale`: a multiplier on their damage, by level, fitted (`tools/fit_damage.py`) so the standard party (Fighter, Cleric,
   Rogue, Wizard) drops to 0 Hit Points about twice in a Moderate day. Without it the fights are too gentle to tell sturdy from fragile.
   **This calibration is homemade:** the target, about two drops a day, is this tool's own choice, not a D&D
@@ -55,7 +55,8 @@ the two together. If a verdict surprises you, read this page first: the assumpti
 - `short_rest_heal_to` (0.8): on a Short Rest a character spends Hit Point Dice until it is at this share of its maximum.
 - After each fight, anyone at 0 Hit Points is back on their feet at 1. A dead character is brought back with Revivify between fights by
   any ally who has it and a 3rd-level slot (5th level and up).
-- Initiative is one coin for the whole fight: the monsters go first in round 1 half the time; otherwise the party goes first.
+- Initiative is one coin for the whole fight: half the time the monsters go first, otherwise the party does, and the two sides
+  alternate from there.
 - `days` (200) adventuring days a level, at each of the `seeds` (2024, 2025, 2026) for the dice. The same seeds and settings
   give the same verdict.
 
@@ -105,7 +106,7 @@ A level is flagged at a seed when any one of these is true there:
   every point rolled, overkill included.
 - `healing_high` (3) and `healing_floor` (3): healing per round above this multiple of the most healing official class's,
   and above a floor of Hit Points a round, so tiny numbers don't trip it. The line is wide because the Cleric is the only
-  big healer among the twelve: judged against the other eleven, it out-heals the next best by up to about 2.6x (at 15th).
+  big healer among the twelve: judged against the other eleven, it out-heals the next best by up to about 2.5x (at 15th).
 - `output_low` (0.4): damage plus healing per round below this multiple of the weakest official class's. Control (sleep,
   paralysis, Disadvantage) isn't counted as output, which is why the line is low: the Bard, which spends much of its magic on
   control, sits at about half the next weakest class's output at 7th to 9th.

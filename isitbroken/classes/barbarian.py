@@ -55,12 +55,13 @@ class Barbarian(Class):
         if pc.reck: a.adv = 0 if a.adv < 0 else 1   # Reckless Attack: attacks against it have Advantage
 
     def take_damage(self, pc, f, dmg):
+        if pc.raging: dmg /= 2
         if pc.L >= 10 and not pc.react and pc.body.hp > dmg:   # Retaliation: a melee attack back (a Reaction)
             pc.react = True; m = f.target()
             if m:
                 h = f.attack(pc, m, pc.P + pc.str + pc.I)
                 if h: f.hit(pc, m, f.d(2 * h, 6) + pc.str + pc.I + (rage_damage(pc.L) if pc.raging else 0))
-        return dmg / 2 if pc.raging else dmg
+        return dmg
 
     def at_zero(self, pc, f):
         if pc.L >= 11 and pc.raging:   # Relentless Rage

@@ -41,8 +41,8 @@ Then: `python3 -m isitbroken path/to/my_class.py` (add `--detail` for the level-
 bonus (+1 at 8th, +2 at 14th, +3 at 18th), `pc.spell_atk`, `pc.dc`, `pc.con`, `pc.con_save`.
 `pc.body`: `hp`, `max`, `ac`, `temp` (Temporary Hit Points). `pc.slots`: slots left by level (`pc.slots[0]` is 1st);
 `pc.slot(lo, hi)` spends the lowest slot in that range and returns its level (0 if none), `pc.top_slot(lo)` the highest,
-`pc.has_slot(lv)`. A `'pact'` caster has `pc.pact` slots of level `pc.pact_lv`. `pc.react`: True once its Reaction is spent
-this round. `pc.conc`: its Concentration spell's name, or None. Keep your own resources on `pc`.
+`pc.has_slot(lv)`. A `'pact'` caster has `pc.pact` slots of level `pc.pact_lv`. `pc.react`: True once its Reaction is spent,
+until its next turn. `pc.conc`: its Concentration spell's name, or None. Keep your own resources on `pc`.
 
 ## The fight, `f`
 
@@ -79,7 +79,7 @@ Override any of these on your class; each gets the character and the fight.
 | `long_rest(pc)`, `short_rest(pc)` | every rest (a Long Rest includes a Short Rest) | |
 | `fight_start(pc, f)` | before initiative | |
 | `turn(pc, f)` | its turn | |
-| `before_monsters(pc, f)` | each round, before the monsters act (an aura) | |
+| `before_monsters(pc, f)` | each time the monsters are about to act (an aura) | |
 | `monster_attacking(pc, f, a)` | a monster attacks it: change `a.adv` | |
 | `defend(pc, f, a)` | a hit is rolled against it (`a.roll`, `a.ac`, `a.m`): set `a.hit = False` to turn it | |
 | `ally_defend(pc, f, a)` | the same, for a hit on anyone (`a.p` is the target); a Reaction checks and sets `pc.react` itself | |

@@ -1,5 +1,5 @@
 """Not part of the pass/fail proof: the official Fighter with its damage doubled from 5th. Reported as a data point on how
-coarse the tool is: it deals at most about 1.55x the damage of the strongest official class (at 20th), just under the line."""
+coarse the tool is: it deals at most about 1.52x the damage of the strongest official class (at 20th), just under the line."""
 from isitbroken.classes.fighter import Fighter
 
 

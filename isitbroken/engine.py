@@ -77,7 +77,7 @@ class Class:
         if m:
             h = f.attack(pc, m, pc.P + pc.M + pc.I)
             if h: f.hit(pc, m, f.d(h, 8) + pc.M + pc.I)
-    def before_monsters(self, pc, f): pass        # just before the monsters act each round (an aura that hurts them)
+    def before_monsters(self, pc, f): pass        # each time the monsters are about to act (an aura that hurts them)
     def monster_attacking(self, pc, f, a): pass   # a monster attacks this character: change a.adv (Reckless Attack)
     def defend(self, pc, f, a): pass              # the roll is in (a.roll, a.ac, a.hit): a Reaction may set a.hit = False (Shield)
     def ally_defend(self, pc, f, a): pass         # the same, for an attack on anyone in the party (Cutting Words); check pc.react yourself
@@ -292,7 +292,8 @@ class Fight:
             if a.hit and a.roll != 20 and p.body.up(): p.klass.defend(p, s, a)
             for q in s.party:
                 if a.hit and a.roll != 20 and q.body.up(): q.klass.ally_defend(q, s, a)
-            if a.hit: s.land(p, m['dmg'] * (s.R.random() * 0.4 + 0.8) * (2 if a.roll == 20 else 1), a.roll == 20)
+            crit = a.roll == 20 or not p.body.up()   # an Unconscious character: a hit from within 5 feet is a Critical Hit
+            if a.hit: s.land(p, m['dmg'] * (s.R.random() * 0.4 + 0.8) * (2 if crit else 1), crit)
     def land(s, p, dmg, crit=False):
         """A blow lands on character p."""
         b = p.body
@@ -326,17 +327,17 @@ class Fight:
         for p in s.party: p.react = False
         for p in s.party:
             if p.body.up(): p.klass.fight_start(p, s)
-        first_mon = s.R.random() < 0.5   # one initiative coin: the monsters act first in round 1 half the time
+        first_mon = s.R.random() < 0.5   # one initiative coin for the whole fight: half the time the monsters act first
         while True:
             s.round += 1
-            for p in s.party: p.react = False
-            order = (['m'] if (s.round == 1 and first_mon) else []) + list(s.party) + ([] if (s.round == 1 and first_mon) else ['m'])
-            for x in order:
+            # the monsters end every round; when they act first, round 1 opens with a turn of theirs too, and the two sides alternate from there
+            for x in (['m'] if s.round == 1 and first_mon else []) + list(s.party) + ['m']:
                 if x == 'm':
                     for p in s.party:
                         if p.body.up(): p.klass.before_monsters(p, s)
                     for m in s.mons: s.mon_turn(m)
                 else:
+                    x.react = False   # a Reaction is back at the start of its owner's turn
                     if x.body.hp <= 0 and not x.body.dead: s.death_save(x)
                     if x.body.up(): x.klass.turn(x, s)
                 if not s.enemies(): return dict(rounds=s.round, tpk=False)
