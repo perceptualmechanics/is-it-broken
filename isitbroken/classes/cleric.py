@@ -10,7 +10,7 @@ class Cleric(Class):
     armor = 18                  # medium armor and a shield (as the source engine set it)
     caster = 'full'
     revivify = True
-    POLICY = ('Healing Word (Bonus Action, lowest slot) on a fallen ally, and then no other slot that turn (one spell slot a turn); Preserve Life when two allies are below half; '
+    POLICY = ('Healing Word (Bonus Action, lowest slot) on a fallen ally, and then no other slot that turn (one spell slot a turn); Preserve Life (3rd) when two allies are below half; '
               'Heal (6th) on an ally below 30% from 11th; Spirit Guardians (3rd-5th) in rounds 1-2 from 5th; otherwise Sacred Flame.')
 
     def cd_max(self, L): return 0 if L < 2 else 2 if L < 6 else 3 if L < 18 else 4   # Channel Divinity uses
@@ -21,13 +21,13 @@ class Cleric(Class):
 
     def turn(self, pc, f):
         down = f.downed(); slotted = False
-        if down and sum(pc.slots) > 0:   # Healing Word, Disciple of Life (+2 + the slot's level)
-            lvl = pc.slot(1); f.heal(pc, down[0], f.d(2 * lvl, 4) + pc.M + 2 + lvl); slotted = True
+        if down and sum(pc.slots) > 0:   # Healing Word; Disciple of Life (3rd): 2 + the slot's level more
+            lvl = pc.slot(1); f.heal(pc, down[0], f.d(2 * lvl, 4) + pc.M + (2 + lvl if f.L >= 3 else 0)); slotted = True
         hurt = [o for o in f.allies() if o.body.hp < o.body.max * 0.5]
         if not slotted and f.L >= 11 and pc.has_slot(6):
             crit = [o for o in f.allies() if o.body.hp < o.body.max * 0.3]
             if crit: pc.slots[5] -= 1; f.heal(pc, crit[0], 70 + 8); return   # Heal
-        if pc.cd and f.L >= 2 and len(hurt) >= 2:   # Preserve Life
+        if pc.cd and f.L >= 3 and len(hurt) >= 2:   # Preserve Life
             pc.cd -= 1; pool = 5 * f.L
             for o in sorted(hurt, key=lambda o: o.body.hp / o.body.max):
                 give = min(pool, o.body.max // 2 - o.body.hp)

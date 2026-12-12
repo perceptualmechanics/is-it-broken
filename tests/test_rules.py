@@ -23,6 +23,16 @@ def sim_for(judged, L, seed=1, cfg=CFG):
     return Sim(party, cfg, seed=seed, weights=weights)
 
 
+def alone(name, L, monsters=1, **stats):
+    """A rested official character in round 1 against monsters that can't hurt it: (class, character, fight)."""
+    klass = OFFICIAL[name]
+    mons = [dict(dict(hp=10**6, hp0=10**6, ac=10, atk=0, n=1, dmg=0, sv=0), **stats) for _ in range(monsters)]
+    pc = PC(klass, L, 3); pc.reset_long()
+    f = Fight(sim_for(klass, L), L, [pc], mons, 1); f.round = 1
+    klass.fight_start(pc, f)
+    return klass, pc, f
+
+
 def slots_held(pc):
     return sum(getattr(pc, 'slots', [])) + getattr(pc, 'pact', 0)
 
@@ -120,6 +130,35 @@ class Warlock(unittest.TestCase):
 
 
 class SubclassAndCapstone(unittest.TestCase):
+    def test_steady_aim_starts_at_3rd(self):
+        """Before it the Rogue's Sneak Attack rests on an ally beside the target, with no Advantage."""
+        for L, adv in ((1, 0), (2, 0), (3, 1)):
+            r, pc, f = alone('Rogue', L)
+            seen = []
+            f.attack = lambda src, m, bonus, adv=0, crit=20: seen.append(adv) or 0
+            r.turn(pc, f)
+            self.assertEqual(seen, [adv], f'level {L}')
+
+    def test_life_domain_starts_at_3rd(self):
+        """Disciple of Life adds 2 + the slot's level to a healing spell, and Preserve Life is a Life Cleric's: neither before 3rd."""
+        for L, extra in ((1, 0), (2, 0), (3, 3)):
+            c, pc, f = alone('Cleric', L)
+            f.d = lambda n, size: 0
+            ally = PC(OFFICIAL['Fighter'], L, 0); ally.body.hp = 0; f.party.append(ally)
+            c.turn(pc, f)
+            self.assertEqual(ally.body.hp, pc.M + extra, f'Disciple of Life at level {L}')
+            hurt = [PC(OFFICIAL['Fighter'], L, i) for i in (0, 1)]
+            for p in hurt: p.body.hp = 1
+            f.party[1:] = hurt; before = pc.cd
+            c.turn(pc, f)
+            self.assertEqual(before - pc.cd, 1 if L >= 3 else 0, f'Preserve Life at level {L}')
+
+    def test_dark_ones_blessing_starts_at_3rd(self):
+        for L, temp in ((2, 0), (3, 3 + 3)):
+            w, pc, f = alone('Warlock', L)
+            w.dmg(pc, f, f.mons[0], 10**6)
+            self.assertEqual(pc.body.temp, temp, f'level {L}')
+
     def test_draconic_sorcery_starts_at_3rd(self):
         """2024 subclasses come at 3rd: before it, no Draconic Resilience (no extra Hit Points, AC 10 + Dex)."""
         s = OFFICIAL['Sorcerer']

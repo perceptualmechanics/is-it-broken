@@ -11,7 +11,7 @@ class Warlock(Class):
     caster = 'pact'
     POLICY = ('Fireball with a Pact slot in round 1 when two or more creatures stand (5th+); Hex with a Pact slot otherwise, keeping a slot '
               'for each later fight before a rest; Eldritch Blast every turn. Mystic Arcanum once each a Long Rest; Hurl Through Hell (14th) '
-              'on its first Eldritch Blast hit, once a Long Rest. Dark One\'s Blessing on each kill.')
+              'on its first Eldritch Blast hit, once a Long Rest. Dark One\'s Blessing on each kill from 3rd.')
 
     def long_rest(self, pc): pc.arcana = {6, 7, 9}; pc.htth = 1
 
@@ -29,7 +29,7 @@ class Warlock(Class):
     def dmg(self, pc, f, m, x):
         was = m['hp'] > 0
         f.hit(pc, m, x)
-        if was and m['hp'] <= 0: pc.body.temp = max(pc.body.temp, pc.M + f.L)   # Dark One's Blessing
+        if f.L >= 3 and was and m['hp'] <= 0: pc.body.temp = max(pc.body.temp, pc.M + f.L)   # Dark One's Blessing
 
     def turn(self, pc, f):
         ms = f.enemies()
