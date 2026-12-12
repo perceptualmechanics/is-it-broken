@@ -61,6 +61,7 @@ class Class:
     armor = 14                # AC before magic armor; a number or {from level: AC}
     magic_armor = True        # +1 AC at 8th and +2 at 14th from magic armor (False for a class that wears none)
     con_save_proficient = False
+    ranged = False            # its attack rolls come from beyond 5 feet (no automatic Critical Hit on a Paralyzed creature)
     caster = None             # None | 'full' | 'half' | 'pact': which spell slots the character has
     revivify = False          # casts Revivify on a dead ally between fights (from 5th, with a 3rd-level slot)
     POLICY = ''               # in plain words: when this class spends its resources (quoted in every report)
@@ -205,18 +206,16 @@ class Fight:
         return sorted(s.awake() or s.enemies(), key=lambda x: (-x['dmg'] * x['n'], -x['hp']))[:k]
 
     # --- what a class's turn does
-    def attack(s, src, m, bonus, adv=0, crit=20):
-        """An attack roll against monster m: 0 a miss, 1 a hit, 2 a Critical Hit."""
-        if (m.get('hypno') or m.get('para') or m.get('lit') or m.get('stun', -9) >= s.round) and adv == 0: adv = 1
+    def attack(s, src, m, bonus, adv=0, crit=20, flat=False):
+        """An attack roll against monster m: 0 a miss, 1 a hit, 2 a Critical Hit. flat: it forgoes any Advantage (Brutal Strike)."""
+        if m.get('hypno') or m.get('para') or m.get('lit') or m.get('stun', -9) >= s.round: adv = min(1, adv + 1)   # Disadvantage cancels it
+        if flat: adv = min(0, adv)
         nat = s.r20(adv)
         if nat == 1: return 0
         if nat >= crit: h = 2
-        elif m.get('para') and nat + bonus >= m['ac']: h = 2   # a Paralyzed creature: a hit from within 5 feet is a Critical Hit
-        elif nat + bonus >= m['ac']: h = 1
-        else:
-            h = 0
-            for p in s.party:   # an ally may turn the miss (Bardic Inspiration)
-                if p.body.up() and p.klass.ally_missed(p, s, src, nat + bonus, m['ac']): h = 1; break
+        elif nat + bonus >= m['ac'] or any(p.body.up() and p.klass.ally_missed(p, s, src, nat + bonus, m['ac']) for p in s.party):   # an ally may turn the miss (Bardic Inspiration)
+            h = 2 if m.get('para') and not src.klass.ranged else 1   # a Paralyzed creature: a hit from within 5 feet is a Critical Hit
+        else: h = 0
         if h:
             for p in s.party:
                 if p.body.up(): p.klass.any_hit(p, s, src, m, h)
@@ -271,7 +270,11 @@ class Fight:
             if x <= 0: return p
         return opts[-1][0]
     def mon_turn(s, m):
-        if m['hp'] <= 0 or m.get('hypno') or m.get('stun', -9) >= s.round: return
+        if m['hp'] <= 0: return
+        s.mon_act(m)
+        if m.get('fright', -9) >= s.round and 'fright_dc' in m and s.save(m, m['fright_dc']): m['fright'] = -9   # the save at the end of its turn
+    def mon_act(s, m):
+        if m.get('hypno') or m.get('stun', -9) >= s.round: return
         if m.get('para'):
             if s.save(m, m['para'].dc): m['para'] = None   # the save at the end of its turn (Hold Monster)
             return
@@ -283,7 +286,7 @@ class Fight:
             if m.get('dis_next'): a.adv = -1; m['dis_next'] = False
             if m.get('fright', -9) >= s.round and a.adv == 0: a.adv = -1
             if p.body.up(): p.klass.monster_attacking(p, s, a)
-            else: a.adv = 1
+            else: a.adv = min(1, a.adv + 1)
             a.roll = s.r20(a.adv); a.ac = p.body.ac
             a.hit = a.roll == 20 or (a.roll != 1 and a.roll + m['atk'] >= a.ac)
             if a.hit and a.roll != 20 and p.body.up(): p.klass.defend(p, s, a)
@@ -299,11 +302,10 @@ class Fight:
             if b.fails >= 3: b.dead = True; p.stats['deaths'] += 1
             return
         dmg = p.klass.take_damage(p, s, dmg)
-        if b.temp: t = min(b.temp, dmg); b.temp -= t; dmg -= t
         if dmg <= 0: return
-        b.hp -= dmg
+        soaked = min(b.temp, dmg); b.temp -= soaked; b.hp -= dmg - soaked
         if b.hp > 0:
-            if p.conc and not p.klass.keeps_concentration(p, s) and s.r20() + p.con_save < max(10, dmg / 2): s.end_concentration(p)
+            if p.conc and not p.klass.keeps_concentration(p, s) and s.r20() + p.con_save < min(30, max(10, dmg // 2)): s.end_concentration(p)
             return
         if p.klass.at_zero(p, s): return
         if -b.hp >= b.max:   # massive damage

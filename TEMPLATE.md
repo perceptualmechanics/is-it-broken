@@ -30,6 +30,7 @@ Then: `python3 -m isitbroken path/to/my_class.py` (add `--detail` for the level-
 | `armor` | 14 | AC before magic armor; or `{level: AC}` |
 | `magic_armor` | True | +1 AC at 8th, +2 at 14th |
 | `con_save_proficient` | False | for Concentration saves |
+| `ranged` | False | its attack rolls come from beyond 5 feet, so a hit on a paralyzed monster isn't automatically a Critical Hit |
 | `caster` | None | `'full'`, `'half'` or `'pact'` spell slots |
 | `revivify` | False | raises a dead ally between fights (5th+, a 3rd-level slot) |
 | `POLICY` | | when it spends its resources; quoted in every report |
@@ -53,7 +54,7 @@ this round. `pc.conc`: its Concentration spell's name, or None. Keep your own re
 | `f.biggest(k)` | the k awake monsters that deal the most damage |
 | `f.enemies()`, `f.awake()` | the monsters standing; those not asleep |
 | `f.allies()`, `f.downed()` | the party standing; the party at 0 Hit Points (not dead) |
-| `f.attack(pc, m, bonus, adv=0, crit=20)` | an attack roll: 0 miss, 1 hit, 2 Critical Hit (double your dice) |
+| `f.attack(pc, m, bonus, adv=0, crit=20, flat=False)` | an attack roll: 0 miss, 1 hit, 2 Critical Hit (double your dice); `flat` forgoes any Advantage, a condition's included |
 | `f.hit(pc, m, amount)` | deal damage to a monster |
 | `f.save(m, dc, adv=0)` | a monster's save: True if it saved |
 | `f.area(pc, damage, k, dc)` | damage to the k weakest awake monsters, a save for half |
@@ -65,8 +66,8 @@ this round. `pc.conc`: its Concentration spell's name, or None. Keep your own re
 A monster `m` is a dict: `hp`, `hp0` (its maximum), `ac`, `atk`, `n` (attacks), `dmg` (per attack), `sv` (save bonus).
 Conditions the engine reads: `m['hypno'] = pc` (asleep until damaged; ends with your Concentration), `m['para'] = pc`
 (paralyzed, repeats the save each turn), `m['lit'] = pc` (attacks against it have Advantage), `m['stun'] = f.round`
-(loses its turn this round), `m['fright'] = f.round + n` (Disadvantage on its attacks), `m['dis_next'] = True`
-(Disadvantage on its next attack).
+(loses its turn this round), `m['fright'] = f.round + n` (Disadvantage on its attacks; with `m['fright_dc'] = pc.dc` too, it
+repeats the save each turn), `m['dis_next'] = True` (Disadvantage on its next attack).
 
 ## The moments a class can answer
 

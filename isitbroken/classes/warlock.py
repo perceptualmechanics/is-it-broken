@@ -7,6 +7,7 @@ class Warlock(Class):
     role = 'support'
     hit_die = 8
     con = 2
+    ranged = True
     armor = 14                  # studded leather (12) + Dex 2
     caster = 'pact'
     POLICY = ('Fireball with a Pact slot in round 1 when two or more creatures stand (5th+); Hex with a Pact slot otherwise, keeping a slot '

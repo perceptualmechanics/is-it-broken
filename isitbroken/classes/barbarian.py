@@ -34,16 +34,16 @@ class Barbarian(Class):
     def turn(self, pc, f):
         if not pc.raging and pc.rage > 0: pc.rage -= 1; pc.raging = True   # Rage (a Bonus Action)
         elif pc.L >= 14 and pc.ip and pc.raging:   # Intimidating Presence (a Bonus Action)
-            pc.ip = 0
+            pc.ip = 0; dc = 8 + pc.P + pc.str
             for m in f.enemies():
-                if not f.save(m, 8 + pc.P + pc.str): m['fright'] = f.round + 10
+                if not f.save(m, dc): m['fright'] = f.round + 9; m['fright_dc'] = dc   # a minute, with a save at the end of each turn
         pc.reck = pc.L >= 2
         first = True
-        for _ in range(2 if f.L >= 5 else 1):
+        for i in range(2 if f.L >= 5 else 1):
             m = f.target()
             if not m: return
-            brutal = pc.L >= 9 and pc.reck and first
-            h = f.attack(pc, m, pc.P + pc.str + pc.I, adv=0 if brutal else (1 if pc.reck else 0))
+            brutal = pc.L >= 9 and pc.reck and i == 0   # one attack roll a turn, hit or miss
+            h = f.attack(pc, m, pc.P + pc.str + pc.I, adv=1 if pc.reck else 0, flat=brutal)
             if not h: continue
             dmg = f.d(2 * h, 6) + pc.str + pc.I + (rage_damage(pc.L) if pc.raging else 0)
             if brutal: dmg += f.d((2 if pc.L >= 17 else 1) * h, 10)

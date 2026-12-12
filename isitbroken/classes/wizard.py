@@ -8,6 +8,7 @@ class Wizard(Class):
     role = 'caster'
     hit_die = 6
     con = 2
+    ranged = True
     armor = 15                  # Mage Armor (13 + Dex 2)
     magic_armor = False
     caster = 'full'

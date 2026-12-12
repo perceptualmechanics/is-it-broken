@@ -7,6 +7,7 @@ class Ranger(Class):
     role = 'striker'
     hit_die = 10
     con = 2
+    ranged = True
     armor = {1: 16, 5: 17}      # studded leather or a breastplate, + Dex
     caster = 'half'
     POLICY = ('Hunter\'s Mark (its free casts first, then its lowest slot) in rounds 1-2 of every fight; Colossus Slayer once a turn. '

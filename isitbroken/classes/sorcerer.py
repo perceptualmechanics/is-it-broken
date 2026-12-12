@@ -8,6 +8,7 @@ class Sorcerer(Class):
     role = 'caster'
     hit_die = 6
     con = 2
+    ranged = True
     armor = {1: 12, 3: 15, 4: 16, 8: 17}   # 10 + Dex 2; Draconic Resilience (3rd) adds Cha
     magic_armor = False
     con_save_proficient = True

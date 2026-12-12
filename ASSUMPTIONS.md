@@ -63,8 +63,8 @@ quotes the ones it ran under. If a verdict surprises you, read this page first: 
   Score Improvements into it, no feats). A magic weapon or spellcasting focus adds +1 at 8th, +2 at 14th, +3 at 18th, to attacks,
   damage and save DCs alike; magic armor adds +1 AC at 8th and +2 at 14th to classes that wear armor.
 - Hit Points: the Hit Die's maximum at 1st, then its average, plus the Constitution modifier each level.
-- Concentration: a character that takes damage and stays up makes a Constitution save (DC 10 or half the damage) or loses its
-  Concentration spell; dropping to 0 ends it.
+- Concentration: a character that takes damage (Temporary Hit Points' share included) and stays up makes a Constitution save
+  (DC 10 or half the damage, 30 at most) or loses its Concentration spell; dropping to 0 ends it.
 - What a class can't do here: anything about position (movement, cover from terrain, reach), anything outside combat, and any
   condition the engine doesn't track (it tracks sleeping, paralyzed, stunned, outlined, frightened and the next attack at
   Disadvantage).

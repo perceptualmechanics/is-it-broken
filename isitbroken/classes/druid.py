@@ -10,6 +10,7 @@ class Druid(Class):
     role = 'support'
     hit_die = 8
     con = 2
+    ranged = True
     armor = 15                  # leather (11) + Dex 2 + shield
     caster = 'full'
     revivify = True

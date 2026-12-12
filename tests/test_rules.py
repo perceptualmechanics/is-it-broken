@@ -139,6 +139,81 @@ class Warlock(unittest.TestCase):
                     self.assertEqual(self.beams_on_the_hurl_turn(L, hits), beams)
 
 
+class Barbarian(unittest.TestCase):
+    def rolls(self, hits, **condition):
+        """The Advantage each attack roll of one turn is really made with."""
+        b, pc, f = alone('Barbarian', 9, ac=10 if hits else 99, **condition)
+        seen = []
+        f.r20 = lambda adv=0: seen.append(adv) or (10 if hits else 2)
+        b.turn(pc, f)
+        return seen
+
+    def test_brutal_strike_is_one_attack_roll(self):
+        """Brutal Strike forgoes Advantage on one attack roll a turn, whether or not that roll hits."""
+        self.assertEqual(self.rolls(hits=True), [0, 1])
+        self.assertEqual(self.rolls(hits=False), [0, 1])
+
+    def test_brutal_strike_forgoes_any_advantage(self):
+        """It gives up any Advantage on the roll, the kind a Stunned target grants included."""
+        self.assertEqual(self.rolls(hits=True, stun=1), [0, 1])
+
+    def test_intimidating_presence_is_saved_against_each_turn(self):
+        """A Frightened creature repeats the save at the end of each of its turns, and the fear lasts a minute at most."""
+        for sv, turns in ((-99, 10), (99, 1)):
+            b, pc, f = alone('Barbarian', 14, sv=-99)
+            m = f.mons[0]; pc.raging = True
+            b.turn(pc, f)
+            m['sv'] = sv; frightened = 0
+            for f.round in range(1, 15):
+                frightened += m['fright'] >= f.round
+                f.mon_turn(m)
+            self.assertEqual(frightened, turns)
+
+
+class AttackRolls(unittest.TestCase):
+    def roll(self, name, nat, adv=0, inspired=False, **condition):
+        """One attack roll at +0 against AC 15: (the Advantage it was made with, 0 miss / 1 hit / 2 Critical Hit)."""
+        klass, pc, f = alone(name, 11, ac=15, **condition)
+        seen = []
+        f.r20 = lambda a=0: seen.append(a) or nat
+        if inspired:
+            bard = PC(OFFICIAL['Bard'], 11, 0); bard.reset_long(); bard.given = {id(pc): True}
+            f.party.append(bard); f.R = type('Die', (), dict(randint=lambda s, lo, hi: hi))()
+        h = f.attack(pc, f.mons[0], 0, adv=adv)
+        return seen[0], h
+
+    def test_advantage_and_disadvantage_cancel(self):
+        self.assertEqual(self.roll('Fighter', 15, adv=-1, stun=1), (0, 1))
+        self.assertEqual(self.roll('Fighter', 15, adv=0, stun=1), (1, 1))
+        self.assertEqual(self.roll('Fighter', 15, adv=1, stun=1), (1, 1))
+
+    def test_a_hit_on_a_paralyzed_creature_is_critical_only_from_within_5_feet(self):
+        for name, h in (('Fighter', 2), ('Ranger', 1), ('Wizard', 1)):
+            self.assertEqual(self.roll(name, 15, para=True)[1], h, name)
+        self.assertEqual(self.roll('Fighter', 10, para=True, inspired=True)[1], 2, 'a miss turned into a hit is a hit')
+        self.assertEqual(self.roll('Fighter', 10, inspired=True)[1], 1)
+
+
+class Concentration(unittest.TestCase):
+    def holds(self, dmg, total, temp=0):
+        """Whether a Cleric keeps Concentration through dmg with a save that comes to total."""
+        c, pc, f = alone('Cleric', 20)
+        pc.body.max = pc.body.hp = 10**3; pc.body.temp = temp; pc.conc = 'spirit guardians'
+        f.r20 = lambda adv=0: total - pc.con_save
+        f.land(pc, dmg)
+        return pc.conc is not None
+
+    def test_the_save_is_10_or_half_the_damage_rounded_down_at_most_30(self):
+        for dmg, dc in ((4, 10), (21, 10), (45, 22), (90, 30)):
+            with self.subTest(damage=dmg):
+                self.assertTrue(self.holds(dmg, dc))
+                self.assertFalse(self.holds(dmg, dc - 1))
+
+    def test_damage_taken_by_temporary_hit_points_is_still_damage(self):
+        self.assertFalse(self.holds(30, 14, temp=20))
+        self.assertFalse(self.holds(30, 14, temp=50))
+
+
 class SubclassAndCapstone(unittest.TestCase):
     def test_steady_aim_starts_at_3rd(self):
         """Before it the Rogue's Sneak Attack rests on an ally beside the target, with no Advantage."""
