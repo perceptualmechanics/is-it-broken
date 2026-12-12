@@ -141,6 +141,13 @@ class Warlock(unittest.TestCase):
                 with self.subTest(level=L, hits=hits):
                     self.assertEqual(self.beams_on_the_hurl_turn(L, hits), beams)
 
+    def test_circle_of_death_rolls_8d8(self):
+        w, pc, f = alone('Warlock', 11, monsters=3)
+        rolled = []
+        f.d = lambda n, sides: rolled.append((n, sides)) or n
+        w.turn(pc, f)
+        self.assertEqual(rolled, [(8, 8)])
+
 
 class Barbarian(unittest.TestCase):
     def rolls(self, hits, **condition):

@@ -38,7 +38,7 @@ class Warlock(Class):
         if f.L >= 17 and 9 in pc.arcana and f.round >= 2 and any(m['hp'] <= 100 for m in ms):   # Power Word Kill
             pc.arcana.discard(9); m = max([m for m in ms if m['hp'] <= 100], key=lambda x: x['hp']); self.dmg(pc, f, m, m['hp']); return
         if f.L >= 11 and 6 in pc.arcana and len(ms) >= 3 and f.round == 1:   # Circle of Death
-            pc.arcana.discard(6); x = f.d(8, 6)
+            pc.arcana.discard(6); x = f.d(8, 8)
             for m in ms[:3]: self.dmg(pc, f, m, x // 2 if f.save(m, pc.dc) else x)
             return
         if f.L >= 13 and 7 in pc.arcana and f.round == 1:   # Finger of Death
