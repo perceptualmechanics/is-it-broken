@@ -1,11 +1,12 @@
-"""The proof. One command runs all of it, in about a minute on a two-core laptop (it uses every core it finds):
+"""The proof. One command runs all of it, in about four minutes on a two-core laptop (it uses every core it finds):
 
     python3 -m unittest
 
-1. Each official class, judged against the other eleven, comes back "not broken" at every level.
-2. Two planted broken classes are flagged at the right levels: one doubles its damage from 5th level, one has a third of the Hit Points.
+1. Each official class, judged against the other eleven, comes back neither broken nor borderline at any level.
+2. Two planted broken classes are flagged at the right levels, at every seed: one doubles its damage from 5th level, one has a third of the Hit Points.
 3. The sample homebrew class and the template load and run.
-4. Every assumption the engine reads is written down in ASSUMPTIONS.md.
+4. A level that only some seeds flag is borderline, not broken.
+5. Every assumption the engine reads is written down in ASSUMPTIONS.md.
 
 test_rules.py pins the rules one number at a time, which these outcomes are too coarse to see.
 """
@@ -15,7 +16,7 @@ import unittest
 
 from isitbroken.classes import OFFICIAL
 from isitbroken.engine import run_level
-from isitbroken.verdict import judge, load_class, load_config, measure, official_specs, report
+from isitbroken.verdict import load_class, load_config, measure, official_specs, officials, report, verdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLANTED = os.path.join(ROOT, 'tests', 'planted')
@@ -28,29 +29,31 @@ class Proof(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cfg = load_config()
-        res = measure(official_specs() + [DOUBLE, THIRD, SAMPLE], cls.cfg)
-        cls.refs = {s[1]: r for s, r in res.items() if s[0] == 'official'}
-        cls.res = res
+        cls.runs = measure(official_specs() + [DOUBLE, THIRD, SAMPLE], cls.cfg)
+        cls.refs = [officials(r) for r in cls.runs]
+
+    def judged(self, spec):
+        return verdict([r[spec] for r in self.runs], self.refs, self.cfg['thresholds'])
 
     def test_each_official_class_against_the_other_eleven(self):
-        for name, mine in self.refs.items():
-            others = {n: r for n, r in self.refs.items() if n != name}
-            found = judge(mine, others, self.cfg['thresholds'])
+        for name in self.refs[0]:
+            others = [{n: r for n, r in refs.items() if n != name} for refs in self.refs]
+            found = verdict([refs[name] for refs in self.refs], others, self.cfg['thresholds'])
             bad = {L: f for L, f in found.items() if f}
-            self.assertEqual(bad, {}, f'{name} judged broken against the other eleven')
+            self.assertEqual(bad, {}, f'{name} judged broken or borderline against the other eleven')
 
     def test_double_damage_from_5th_is_flagged_from_5th(self):
-        found = judge(self.res[DOUBLE], self.refs, self.cfg['thresholds'])
-        for L in range(1, 5): self.assertEqual(found[L], [], f'level {L} should pass (the doubling starts at 5th)')
-        for L in range(5, 21): self.assertIn('damage', [k for k, _ in found[L]], f'level {L} should be flagged for damage')
+        found = self.judged(DOUBLE)
+        for L in range(1, 5): self.assertEqual(found[L], {}, f'level {L} should pass (the doubling starts at 5th)')
+        for L in range(5, 21): self.assertEqual(found[L].get('damage'), 1, f'level {L} should be flagged for damage at every seed')
 
     def test_a_third_of_the_hit_points_is_flagged_at_every_level(self):
-        found = judge(self.res[THIRD], self.refs, self.cfg['thresholds'])
-        for L in range(1, 21): self.assertIn('fragile', [k for k, _ in found[L]], f'level {L} should be flagged as fragile')
+        found = self.judged(THIRD)
+        for L in range(1, 21): self.assertEqual(found[L].get('fragile'), 1, f'level {L} should be flagged as fragile at every seed')
 
     def test_the_report_quotes_its_assumptions(self):
         k = load_class(SAMPLE)
-        text, _ = report(k.name, 'examples/sample_homebrew.py', self.res[SAMPLE], self.refs, self.cfg, k, detail=True)
+        text, _ = report(k.name, 'examples/sample_homebrew.py', [r[SAMPLE] for r in self.runs], self.refs, self.cfg, k, detail=True)
         for needle in ('Ran under these assumptions', 'homemade', 'Playtesting decides the rest', k.POLICY[:40], '| 20 |'):
             self.assertIn(needle, text)
 
@@ -60,8 +63,22 @@ class Proof(unittest.TestCase):
         cfg = dict(self.cfg, run=dict(self.cfg['run'], days=3))
         companions = [OFFICIAL[c] for c in cfg['party']['companions']]
         for L in (1, 20):
-            r = run_level(k, companions, L, cfg, cfg['roles'])
+            r = run_level(k, companions, L, cfg['run']['seeds'][0], cfg, cfg['roles'])
             self.assertGreater(r['dpr'] + r['hpr'], 0, f'the template did nothing at level {L}')
+
+
+class Seeds(unittest.TestCase):
+    def test_a_flag_that_not_every_seed_agrees_on_is_borderline(self):
+        """Only a line crossed at every seed is called broken: one seed's dice are not a verdict."""
+        cfg = load_config()
+        numbers = lambda dpr: dict(dpr=dpr, hpr=0, downs=1, party_downs=2)
+        refs = [{'Fighter': {1: numbers(10), 2: numbers(10), 3: numbers(10)}}] * 2
+        over, under = 10 * cfg['thresholds']['damage_high'] + 1, 10
+        mine = [{1: numbers(over), 2: numbers(over), 3: numbers(under)}, {1: numbers(over), 2: numbers(under), 3: numbers(under)}]
+        self.assertEqual(verdict(mine, refs, cfg['thresholds']), {1: {'damage': 1}, 2: {'damage': 0.5}, 3: {}})
+        text, _ = report('Probe', 'probe.py', mine, refs, cfg, OFFICIAL['Fighter'])
+        self.assertIn('\nBROKEN at level 1.\n', text)
+        self.assertIn('\nBORDERLINE at level 2:', text)
 
 
 class Assumptions(unittest.TestCase):

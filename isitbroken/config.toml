@@ -36,7 +36,9 @@ short_rest_heal_to = 0.8   # on a Short Rest, a character spends Hit Point Dice 
 
 [run]
 days = 200    # adventuring days simulated per level, for the judged class and for each official class
-seed = 2024   # the dice; the same seed gives the same verdict
+# The dice. Every level is judged once at each seed: over a line at all of them is broken, at only some is borderline.
+# The same seeds give the same verdict. A run's time grows with the number of them.
+seeds = [2024, 2025, 2026]
 
 [thresholds]
 # HOMEMADE. These numbers are this tool's own, not a published standard. They were set wide enough that each official

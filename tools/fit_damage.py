@@ -19,7 +19,7 @@ for L in range(1, 21):
     for _ in range(9):
         mid = (lo + hi) / 2
         cfg['monsters']['damage_scale'] = [mid] * 20
-        r = run_level(OFFICIAL['Wizard'], party, L, cfg, cfg['roles'])
+        r = run_level(OFFICIAL['Wizard'], party, L, cfg['run']['seeds'][0], cfg, cfg['roles'])
         lo, hi = (mid, hi) if r['party_downs'] < TARGET else (lo, mid)
     out.append(round((lo + hi) / 2, 3)); print(L, out[-1], file=sys.stderr, flush=True)
 print('damage_scale = ' + repr(out))

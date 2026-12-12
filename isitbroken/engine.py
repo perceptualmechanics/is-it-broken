@@ -344,11 +344,11 @@ class Fight:
             if s.round >= 30: return dict(rounds=s.round, tpk=False)
 
 
-def run_level(judged, companions, L, cfg, roles, judged_role=None):
-    """Run cfg's days at level L with the judged class in the fourth seat. Returns the seat's and the party's numbers."""
+def run_level(judged, companions, L, seed, cfg, roles, judged_role=None):
+    """Run cfg's days at level L from one seed with the judged class in the fourth seat. Returns the seat's and the party's numbers."""
     party = list(companions) + [judged]
     weights = [roles[k.role] for k in companions] + [roles[judged_role or judged.role]]
-    sim = Sim(party, cfg, seed=cfg['run']['seed'] * 1000 + L, weights=weights)
+    sim = Sim(party, cfg, seed=seed * 1000 + L, weights=weights)
     days = cfg['run']['days']
     dmg = heal = downs = deaths = pdowns = tpks = rounds = fights = 0
     for _ in range(days):

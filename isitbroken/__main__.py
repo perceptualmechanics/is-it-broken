@@ -4,7 +4,7 @@ import os
 import sys
 import time
 
-from .verdict import LEVELS, load_class, load_config, measure, official_specs, report
+from .verdict import LEVELS, load_class, load_config, measure, official_specs, officials, report
 
 
 def main(argv=None):
@@ -27,10 +27,9 @@ def main(argv=None):
     spec = ('file', os.path.abspath(a.class_file))
     klass = load_class(spec)
     t = time.time()
-    print(f'Running {klass.name} and the 12 official classes, {len(levels)} level(s), {cfg["run"]["days"]} days each...', file=sys.stderr, flush=True)
-    res = measure([spec] + official_specs(), cfg, role=a.role, levels=levels)
-    refs = {s[1]: r for s, r in res.items() if s[0] == 'official'}
-    text, _ = report(klass.name, a.class_file, res[spec], refs, cfg, klass, role=a.role, detail=a.detail)
+    print(f'Running {klass.name} and the 12 official classes, {len(levels)} level(s), {cfg["run"]["days"]} days at each of {len(cfg["run"]["seeds"])} seeds...', file=sys.stderr, flush=True)
+    runs = measure([spec] + official_specs(), cfg, role=a.role, levels=levels)
+    text, _ = report(klass.name, a.class_file, [r[spec] for r in runs], [officials(r) for r in runs], cfg, klass, role=a.role, detail=a.detail)
     print(text)
     print(f'\n({time.time() - t:.0f} s)', file=sys.stderr)
 

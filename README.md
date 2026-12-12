@@ -1,18 +1,18 @@
 # Is It Broken?
 
-**Is this homebrew D&D 5e class obviously broken at any level, 1 to 20?** This tool answers yes or no for each level, with
-the reason in plain words: "level 5: about 2.1x the damage per round of the strongest official class", or "level 11: drops to
-0 Hit Points far more often than any official class". It doesn't tune anything and it doesn't rate subclasses against tight
-bands. It looks for the obvious.
+**Is this homebrew D&D 5e class obviously broken at any level, 1 to 20?** This tool answers yes, no or borderline for each
+level, with the reason in plain words: "level 5: about 2.1x the damage per round of the strongest official class", or "level
+11: drops to 0 Hit Points far more often than any official class". It doesn't tune anything and it doesn't rate subclasses
+against tight bands. It looks for the obvious.
 
 ## Normal practice, and what this tool does
 
 Homebrewers check a new class by comparing it with the official classes at the same level (damage per round, Hit Points and
 AC, resources per rest), then playtesting it. This tool automates only that first, coarse comparison. It plays your class
 and each of the 12 SRD 5.2 classes in the same seat of the same party, against the same monsters with the same dice, over a
-few hundred adventuring days at each level. Then it says where your class falls far outside the range of all twelve. The
-monsters are built to be like the books' published monsters, not the DMG's monster-building table; ASSUMPTIONS.md says
-where each of their numbers comes from.
+few hundred adventuring days at each level, from several seeds. Then it says where your class falls far outside the range of
+all twelve. The monsters are built to be like the books' published monsters, not the DMG's monster-building table;
+ASSUMPTIONS.md says where each of their numbers comes from.
 
 **The thresholds it uses are homemade** (they are this tool's own, not a published standard), and every report says so.
 [ASSUMPTIONS.md](ASSUMPTIONS.md) lists them, with every other choice the simulation makes. A "not broken" verdict means
@@ -27,9 +27,9 @@ python3 -m isitbroken examples/sample_homebrew.py            # the verdict, on o
 python3 -m isitbroken examples/sample_homebrew.py --detail   # plus the level-by-level numbers
 ```
 
-A run takes about a minute on a two-core laptop (it uses every core it finds). Options: `--role front` plays the class in
-another role, `--levels 1,5,11,17` runs only those levels, `--days 100` runs a quicker, noisier pass, and
-`--config my.toml` swaps in your own copy of the assumptions.
+A run takes about three minutes on a two-core laptop (it uses every core it finds), because it judges the class afresh from
+each seed in `config.toml`. Options: `--role front` plays the class in another role, `--levels 1,5,11,17` runs only those
+levels, `--days 100` runs a quicker, noisier pass, and `--config my.toml` swaps in your own copy of the assumptions.
 
 ## Your class
 
@@ -46,16 +46,19 @@ Two things in your file move the verdict most:
 
 ## Reading the verdict
 
-The first screen gives the answer, the reasons by level, the closest call if nothing crossed a line, and the assumptions
-the run used. `--detail` adds a table: your class's damage per round, healing per round and drops per day at each level,
-beside the official classes' range.
+The first screen gives the answer, the reasons by level, the closest call among the levels that crossed no line, and the
+assumptions the run used. `--detail` adds a table: your class's damage per round, healing per round and drops per day at
+each level, beside the official classes' range.
 
-A level is flagged when your class's numbers, compared with all twelve official classes at that level, show:
+A level is flagged at a seed when your class's numbers, compared with all twelve official classes at that level, show:
 
 - damage per round above 1.6x the strongest official class's;
-- healing per round above 3x the most healing official class's;
+- healing per round above 3x the most healing official class's, and above 3 Hit Points;
 - damage plus healing per round below 0.4x the weakest official class's;
-- drops to 0 Hit Points twice as often as the most-dropped official class, or more.
+- drops to 0 Hit Points above 2x the most-dropped official class's, and at least 0.5 more a day.
+
+A level flagged at every seed is **broken**. A level flagged at only some of them is **borderline**: the class sits so near a
+line that the dice decide which side it lands on, so look there first when you playtest.
 
 If a verdict surprises you, first ask whether the tool is wrong: check the role, check the policy, and read ASSUMPTIONS.md.
 The engine has no map, no conditions beyond a handful, and nothing outside combat.
@@ -66,13 +69,14 @@ The engine has no map, no conditions beyond a handful, and nothing outside comba
 python3 -m unittest
 ```
 
-runs all of it in about a minute:
+runs all of it in about four minutes on two cores:
 
-- each official class, judged against the other eleven, comes back "not broken" at every level;
-- a planted Barbarian whose damage doubles from 5th level is flagged at levels 5 to 20, and at no level before;
-- a planted Paladin with a third of its Hit Points is flagged as fragile at every level;
+- each official class, judged against the other eleven, comes back neither broken nor borderline at any level;
+- a planted Barbarian whose damage doubles from 5th level is broken at levels 5 to 20, and not even borderline before;
+- a planted Paladin with a third of its Hit Points is broken, as fragile, at every level;
+- a level that only some seeds flag is reported as borderline;
 - the sample class and the template load and run, and the report quotes its assumptions;
-- every setting in `config.toml` and every official class is explained in ASSUMPTIONS.md.
+- ASSUMPTIONS.md states every setting in `config.toml` with its value, and explains every official class.
 
 How coarse is it? A Fighter whose damage doubles from 5th (`tests/planted/double_fighter.py`) is **not** flagged: the
 official Barbarian already deals about that much in this engine. "Obviously broken" means outside everything official.

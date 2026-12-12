@@ -1,18 +1,19 @@
 # Assumptions
 
-Every verdict rests on the choices below. They live here and in `isitbroken/config.toml`, never only in code, and every report
-quotes the ones it ran under. If a verdict surprises you, read this page first: the assumption may be what's wrong, not the class.
+Every verdict rests on the choices below. They live here and in `isitbroken/config.toml`, never only in code, and every
+report quotes the ones it ran under. Each setting is named as it is in `config.toml`, with its value after it; a test holds
+the two together. If a verdict surprises you, read this page first: the assumption may be what's wrong, not the class.
 
 ## Who fights, and where they stand
 
-- **The party.** Three companions, `companions` (default: Fighter, Cleric, Rogue), and the class being judged in the fourth seat.
+- **The party.** Three companions, `companions` (Fighter, Cleric, Rogue), and the class being judged in the fourth seat.
   Each official class is measured in that same fourth seat, beside the same three, against the same monsters, with the same dice.
-- **Roles decide who gets hit.** A monster picks among the standing characters at random, weighted by the role each one plays
-  (`[roles]`): `front` 3 (stands in melee and holds the line), `healer` 2 (in reach of the front line), `striker` 1.5 (in and out of
-  melee, or a skirmishing archer), `support` 1.25 (a caster a step behind the line), `caster` 1 (stays back). There is no map: the
-  weights stand in for positioning. Each class file names its role; `--role` plays it in another. A class played as `front` draws
-  three times the attacks of one played as `caster`, so **its role moves its verdict more than almost anything else**. Check that
-  the role in your file is where the class really stands at the table.
+- **Roles decide who gets hit.** A monster picks among the standing characters at random, weighted by the role each one
+  plays (`[roles]`): `front` (3) stands in melee and holds the line, `healer` (2) is in reach of the front line, `striker`
+  (1.5) is in and out of melee, or a skirmishing archer, `support` (1.25) is a caster a step behind the line, and `caster`
+  (1) stays back. There is no map: the weights stand in for positioning. Each class file names its role; `--role` plays it
+  in another. A class played as `front` draws three times the attacks of one played as `caster`, so **its role moves its
+  verdict more than almost anything else**. Check that the role in your file is where the class really stands at the table.
 - **Who heals.** The companion Cleric picks up a fallen character with Healing Word, uses Preserve Life when two allies are below half
   (from 3rd), and casts Heal on an ally below 30% from 11th. The judged class heals only if its own file says so.
 - **How the party picks a target.** Every character attacks the awake monster with the fewest Hit Points (focus fire), and leaves a
@@ -20,9 +21,9 @@ quotes the ones it ran under. If a verdict surprises you, read this page first: 
 
 ## The monsters
 
-- `count` monsters in every fight, all the same creature, from one table by Challenge Rating (`CRT` in `engine.py`). The
-  Challenge Rating is the highest whose four creatures fit the 2024 encounter budget at the `difficulty` chosen (Low,
-  Moderate or High); leftover budget raises their Hit Points (up to half again).
+- `count` (4) monsters in every fight, all the same creature, from one table by Challenge Rating (`CRT` in `engine.py`). The
+  Challenge Rating is the highest whose four creatures fit the 2024 encounter budget at the `difficulty` (moderate) chosen,
+  of Low, Moderate and High; leftover budget raises their Hit Points (up to half again).
 - **Where the table's numbers come from.** The monsters are meant to be like the ones in the books, so the table follows
   published monsters where they and the DMG's monster statistics table (2014, p. 274) disagree. That table gives monsters
   more Hit Points and lower attack bonuses than published monsters have.
@@ -39,7 +40,7 @@ quotes the ones it ran under. If a verdict surprises you, read this page first: 
     `damage_scale` multiplies it in any case, so its shape by CR matters more than its size.
 - They attack with weapons: two attacks each (three from CR 8), each for an even share of the CR's damage, varied ±20%. A
   Critical Hit doubles the damage. They have no spells, no area attacks and no conditions of their own.
-- `downed_pick`: on each attack, a character at 0 Hit Points is also a candidate target this share of the time. A hit on one is a
+- `downed_pick` (0.15): on each attack, a character at 0 Hit Points is also a candidate target this share of the time. A hit on one is a
   death-save failure (two on a Critical Hit).
 - `damage_scale`: a multiplier on their damage, by level, fitted (`tools/fit_damage.py`) so the standard party (Fighter, Cleric,
   Rogue, Wizard) drops to 0 Hit Points about twice in a Moderate day. Without it the fights are too gentle to tell sturdy from fragile.
@@ -49,13 +50,14 @@ quotes the ones it ran under. If a verdict surprises you, read this page first: 
 
 ## The day
 
-- `fights`: the fights between rests, `[2, 2, 2]` by default (six fights, a Short Rest after the second and fourth). A Long Rest comes
+- `fights` (2, 2, 2): the fights between rests (six fights, a Short Rest after the second and fourth). A Long Rest comes
   before each day.
-- `short_rest_heal_to`: on a Short Rest a character spends Hit Point Dice until it is at this share of its maximum.
+- `short_rest_heal_to` (0.8): on a Short Rest a character spends Hit Point Dice until it is at this share of its maximum.
 - After each fight, anyone at 0 Hit Points is back on their feet at 1. A dead character is brought back with Revivify between fights by
   any ally who has it and a 3rd-level slot (5th level and up).
 - Initiative is one coin for the whole fight: the monsters go first in round 1 half the time; otherwise the party goes first.
-- `days` adventuring days a level, `seed` for the dice. The same seed and settings give the same verdict.
+- `days` (200) adventuring days a level, at each of the `seeds` (2024, 2025, 2026) for the dice. The same seeds and settings
+  give the same verdict.
 
 ## The characters
 
@@ -97,18 +99,23 @@ Indomitable, Evasion, the Fiend's Resilience). That is why the thresholds are wi
 
 These numbers are this tool's own, not a published standard. They were set wide enough that each official class, judged
 against the other eleven, passes at every level, and tight enough to flag the two planted broken classes in `tests/planted/`.
-A level is flagged when any one of these is true:
+A level is flagged at a seed when any one of these is true there:
 
-- `damage_high`: damage per round above this multiple of the strongest official class's at that level (1.6x). Damage counts
+- `damage_high` (1.6): damage per round above this multiple of the strongest official class's at that level. Damage counts
   every point rolled, overkill included.
-- `healing_high` and `healing_floor`: healing per round above this multiple of the most healing official class's (3x), and above a
-  floor of Hit Points a round, so tiny numbers don't trip it. The line is wide because the Cleric is the only big healer among the
-  twelve: judged against the other eleven, it out-heals the next best by about 2.4x.
-- `output_low`: damage plus healing per round below this multiple of the weakest official class's (0.4x). Control (sleep,
+- `healing_high` (3) and `healing_floor` (3): healing per round above this multiple of the most healing official class's,
+  and above a floor of Hit Points a round, so tiny numbers don't trip it. The line is wide because the Cleric is the only
+  big healer among the twelve: judged against the other eleven, it out-heals the next best by about 2.4x.
+- `output_low` (0.4): damage plus healing per round below this multiple of the weakest official class's. Control (sleep,
   paralysis, Disadvantage) isn't counted as output, which is why the line is low: the Bard, which spends much of its magic on
   control, sits at about half the next weakest class's output at some levels.
-- `drops_high` and `drops_margin`: drops to 0 Hit Points per day above this multiple of the most-dropped official class's (2x),
-  and at least `drops_margin` more drops a day than it.
+- `drops_high` (2) and `drops_margin` (0.5): drops to 0 Hit Points per day above this multiple of the most-dropped official class's,
+  and at least that margin more a day.
+
+A level is **broken** when one line is crossed at every one of the `seeds`, and **borderline** when a line is crossed at some of
+them but not all. One seed's 200 days leave enough luck in the drops a day that a class near that line lands on either side
+of it, and a verdict that another seed would reverse says nothing about the class. The figures a report quotes are averages
+over the seeds.
 
 There is no "too tough" line: some official classes (the Barbarian, the Monk, the Fighter at high levels) almost never drop in
 this engine, so "drops less than any official class" can't be told apart from "plays like a Barbarian".
