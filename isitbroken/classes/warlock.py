@@ -24,7 +24,7 @@ class Warlock(Class):
             self.dmg(pc, f, m, f.d(h, 10) + (pc.M if f.L >= 2 else 0) + (f.d(h, 6) if pc.conc == 'hex' else 0))
             if f.L >= 14 and pc.htth:   # Hurl Through Hell, on the first hit
                 pc.htth = 0
-                if m['hp'] > 0 and not f.save(m, pc.dc): self.dmg(pc, f, m, f.d(8, 10)); m['stun'] = f.round + 1   # gone until the end of its next turn
+                if m['hp'] > 0 and not f.save(m, pc.dc): self.dmg(pc, f, m, f.d(8, 10)); m['stun'] = f.round   # gone until the end of the Warlock's next turn: it misses one turn
 
     def dmg(self, pc, f, m, x):
         was = m['hp'] > 0

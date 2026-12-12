@@ -121,6 +121,16 @@ class Warlock(unittest.TestCase):
         w.turn(pc, f)
         return len(attacks)
 
+    def test_hurl_through_hell_costs_one_monster_turn(self):
+        """The creature is back at the end of the Warlock's next turn, so it misses one turn of its own, not two."""
+        w, pc, f = alone('Warlock', 14, sv=-99)
+        f.attack = lambda *a, **k: 1
+        acted = []
+        f.pick_target = lambda m: acted.append(f.round)
+        f.round = 2; w.turn(pc, f); f.mon_turn(f.mons[0])
+        f.round = 3; f.mon_turn(f.mons[0])
+        self.assertEqual(acted, [3])
+
     def test_hurl_through_hell_rides_on_eldritch_blast(self):
         """Hurl Through Hell triggers on a hit; it adds no beam and takes none away (3 beams at 14th, 4 at 17th)."""
         for L, beams in ((14, 3), (16, 3), (17, 4)):
