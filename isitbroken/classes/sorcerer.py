@@ -25,7 +25,7 @@ class Sorcerer(Class):
     def fight_start(self, pc, f): pc.inn = False
 
     def turn(self, pc, f):
-        if f.round == 1 and f.L >= 2:
+        if f.round == 1:
             if pc.innate > 0: pc.innate -= 1; pc.inn = True
             elif f.L >= 7 and pc.sp >= 4: pc.sp -= 2; pc.inn = True
         dc = pc.dc + (1 if pc.inn else 0)

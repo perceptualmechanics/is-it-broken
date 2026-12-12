@@ -159,6 +159,20 @@ class SubclassAndCapstone(unittest.TestCase):
             w.dmg(pc, f, f.mons[0], 10**6)
             self.assertEqual(pc.body.temp, temp, f'level {L}')
 
+    def test_potent_cantrip_starts_at_3rd(self):
+        for L, hurts in ((2, False), (3, True)):
+            w, pc, f = alone('Wizard', L, ac=99)
+            w.turn(pc, f)
+            self.assertEqual(pc.stats['dmg'] > 0, hurts, f'level {L}')
+
+    def test_arcane_recovery_and_innate_sorcery_start_at_1st(self):
+        w, pc, f = alone('Wizard', 1)
+        pc.slots = [0]; pc.reset_short()
+        self.assertEqual(pc.slots, [1])
+        s, pc, f = alone('Sorcerer', 1)
+        s.turn(pc, f)
+        self.assertTrue(pc.inn)
+
     def test_draconic_sorcery_starts_at_3rd(self):
         """2024 subclasses come at 3rd: before it, no Draconic Resilience (no extra Hit Points, AC 10 + Dex)."""
         s = OFFICIAL['Sorcerer']

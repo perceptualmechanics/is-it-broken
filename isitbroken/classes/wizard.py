@@ -12,12 +12,12 @@ class Wizard(Class):
     magic_armor = False
     caster = 'full'
     POLICY = ('Its highest slot (2nd+ from 3rd) on an area spell in rounds 1-2 while two or more creatures stand; otherwise Fire Bolt. '
-              'Shield (1st) when it turns a hit. Arcane Recovery on the first Short Rest. Evoker: Potent Cantrip (6th), Empowered Evocation (10th).')
+              'Shield (1st) when it turns a hit. Arcane Recovery on the first Short Rest. Evoker: Potent Cantrip (3rd), Empowered Evocation (10th).')
 
     def long_rest(self, pc): pc.recovered = False
 
     def short_rest(self, pc):
-        if not pc.recovered and pc.L >= 2 and getattr(pc, 'slots', None) is not None and pc.slots != FULL[pc.L]:
+        if not pc.recovered and getattr(pc, 'slots', None) is not None and pc.slots != FULL[pc.L]:
             pc.recovered = True; budget = (pc.L + 1) // 2   # Arcane Recovery
             for lv in range(min(5, len(pc.slots)), 0, -1):
                 while budget >= lv and pc.slots[lv - 1] < FULL[pc.L][lv - 1]: pc.slots[lv - 1] += 1; budget -= lv
@@ -30,7 +30,7 @@ class Wizard(Class):
         if not m: return
         h = f.attack(pc, m, pc.spell_atk)
         if h: f.hit(pc, m, f.d(cantrip_dice(f.L) * h, 10))
-        elif f.L >= 6: f.hit(pc, m, f.d(cantrip_dice(f.L), 10) // 2)   # Potent Cantrip
+        elif f.L >= 3: f.hit(pc, m, f.d(cantrip_dice(f.L), 10) // 2)   # Potent Cantrip
 
     def defend(self, pc, f, a): shield(f, pc, a)
 
